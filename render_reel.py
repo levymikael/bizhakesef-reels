@@ -56,6 +56,7 @@ La dernière scène est la scène de fin : `phrase` exactement « Suivez Bizhake
 `entite` : la société, la personnalité ou l'institution au cœur de l'information. Jamais la SOURCE d'une prévision, d'une étude, d'une analyse ou d'un commentaire (les économistes d'une banque, un cabinet d'analystes, une agence de notation qui commente, un institut de sondage, un média) : quand l'information est « selon la banque X, le dollar tombera à 3 ₪ », le sujet est le shekel (type « aucune »), pas la banque X. La source n'est l'entité que si l'information porte sur elle-même (ses résultats, son rachat, sa décision). Quand une personnalité est nommée dans le titre parce que l'information dépend d'elle (« un dollar à 3 ₪ en cas de gouvernement Eisenkot »), c'est elle l'entité (type « personne ») : son visage attire l'œil, et `theme_photo` apporte l'image du sujet (les billets, etc.). `nom` : son nom usuel. `wikipedia` : son titre exact sur Wikipédia en anglais (ex. « Teva Pharmaceuticals », « Bezalel Smotrich », « Bank of Israel »). `type` : « entreprise », « personne », « institution », ou « aucune » pour un sujet général. `site` : pour une société ou une institution, le domaine de son site officiel (« biocatch.com », « boi.org.il »), seulement si tu en es certain ; sinon "".
 `acteurs` : les AUTRES sociétés ou personnes au cœur de l'information, en plus de `entite` (l'acheteur et la cible d'un rachat, les deux partenaires d'un accord, deux concurrents comparés, le dirigeant qui part et celui qui arrive), au plus 2, avec `nom`, `wikipedia`, `type`, `recherche_photo` et `site` comme pour `entite` ; [] si l'information ne concerne vraiment qu'un acteur. Jamais une institution qui se contente d'autoriser, de commenter ou de prévoir, ni la source d'une étude ou d'une prévision. Quand l'information associe une personnalité ou une société à un PHÉNOMÈNE distinct qui se montre en image (un taux de change, une chute de prix, une hausse des taux, une vague de licenciements), ajoute ce phénomène comme acteur de type « theme » : `nom` court et exact (« Baisse du dollar »), `wikipedia` "", `recherche_photo` deux requêtes d'images concrètes en anglais (« falling chart red arrow | US dollar banknotes »), `illustration` une description en anglais pour un générateur d'images, sans texte ni chiffres (« red downward arrow chart over a pile of US dollar banknotes, editorial financial photography »). Attention au sens : un dollar à 3 ₪, c'est le dollar qui baisse et le shekel qui monte.
 `recherche_photo` : deux ou trois requêtes en anglais séparées par « | », de la plus précise à la plus large, pour trouver la meilleure photo de couverture dans une banque d'images : le sujet lui-même s'il se photographie, sinon une image concrète qui l'illustre. Pour une société ou une institution, commence par une photo concrète et reconnaissable qui la montre en activité (son dirigeant nommé, son produit phare, un de ses magasins, avions, navires ou usines), puis son logo en dernière requête : la couverture s'affiche en plein écran et une vraie photo retient bien mieux qu'un logo ; pour une personne, son nom. Jamais de bureaux ni de siège. Pour un sujet général (type « aucune »), mêmes règles que `theme_photo` ci-dessous : une scène concrète qui montre le fait, jamais une requête vague (« Israel tech ecosystem », « Israel economy »). Exemples : « El Al logo | El Al Boeing 787 », « Bank of Israel logo | Bank of Israel emblem », « Benjamin Netanyahu », « new israeli shekel | shekel coins », « Tel Aviv construction cranes | apartment construction Israel ».
+`vedette` (dans `entite`) : ce que le public doit VOIR : la marque, l'enseigne, le produit ou le magasin dont parle l'information, en caractères latins. Quand une société lance, relance, rachète ou vend une marque ou une enseigne, c'est cette marque, pas la société mère (Shufersal relance son enseigne Hyper Neto : « Hyper Neto » ; Rami Levy lance le cola ColamaX : « ColamaX » ; la franchise KFC est vendue : « KFC »). "" quand aucune marque ni aucun produit n'est en jeu (taux, monnaie, budget, statistiques). `vedette_he` : deux à quatre mots en hébreu pour retrouver ce sujet dans la presse israélienne, le nom de la marque puis celui de la société (« היפר נטו שופרסל »), ou "".
 `theme_photo` : trois requêtes en anglais séparées par « | » pour une image concrète et spectaculaire de l'OBJET de l'information (le secteur, le produit, l'activité touchée), indépendamment de l'entité, ancrée en Israël quand c'est possible (compagnie, lieu ou objet israélien), et précise (« passenger airliner », pas « airplane », qui ramène des avions militaires). Exemples : taxe sur les vols → « El Al Boeing 787 | Ben Gurion airport | passenger airliner takeoff » ; gaz → « offshore gas platform | gas rig Mediterranean » ; immobilier → « construction cranes Tel Aviv | apartment towers construction » ; shekel → « shekel banknotes | shekel coins » ; puces → « semiconductor wafer | computer chip ». Quand le sujet est abstrait ou social (licenciements, salaires, chômage, inflation, impôts, budget, coût de la vie), décris une SCÈNE HUMAINE concrète qui montre le fait, comme dans une banque de photos d'agence : licenciements tech → « employee carrying cardboard box leaving office | empty office desks | worker packing belongings desk » ; salaires → « payslip salary | worker counting money » ; impôts → « tax form calculator | paying taxes » ; coût de la vie → « supermarket shopping cart prices | grocery receipt ». Jamais de requête vague comme « Israel economy » ou « tel aviv startup ». La troisième requête est toujours un ou deux mots-clés simples, comme on les tape dans une banque d'images (« layoffs », « unemployment », « salary », « inflation »).
 `illustration` : une description en anglais (25 à 45 mots) d'une photo réaliste qui montre LE FAIT annoncé, pour un générateur d'images : une scène concrète, son lieu (en Israël quand c'est pertinent : Tel-Aviv, Jérusalem, Haïfa, le port d'Ashdod, l'aéroport Ben Gourion…), les objets, la lumière. Jamais de texte, de chiffres, de logo, de marque, de drapeau, ni de personne réelle identifiable ou nommée ; des silhouettes anonymes sont possibles. Exemple, ventes de logements neufs en chute à Tel-Aviv : « empty brand-new apartment with bare white walls and large windows overlooking the Tel Aviv skyline at dusk, quiet and unsold, editorial real-estate photography ».
 
@@ -67,10 +68,10 @@ SCENE = {"type": "object", "properties": {k: {"type": "string"} for k in
          ("phrase", "kicker", "titre", "texte", "chiffre", "avant", "tendance", "garder", "entite_wikipedia")},
          "required": ["phrase", "kicker", "titre", "texte", "chiffre", "avant", "tendance", "garder", "entite_wikipedia"]}
 SCHEMA = {"type": "object", "required": ["entite", "acteurs", "scenes"], "properties": {
-    "entite": {"type": "object", "required": ["nom", "wikipedia", "type", "recherche_photo", "theme_photo"],
+    "entite": {"type": "object", "required": ["nom", "wikipedia", "type", "recherche_photo", "theme_photo", "vedette", "vedette_he"],
                "properties": {"nom": {"type": "string"}, "wikipedia": {"type": "string"}, "type": {"type": "string"},
                               "recherche_photo": {"type": "string"}, "theme_photo": {"type": "string"}, "illustration": {"type": "string"},
-                              "site": {"type": "string"}}},
+                              "site": {"type": "string"}, "vedette": {"type": "string"}, "vedette_he": {"type": "string"}}},
     "acteurs": {"type": "array", "items": {"type": "object", "required": ["nom", "wikipedia", "type", "recherche_photo"],
                 "properties": {k: {"type": "string"} for k in ("nom", "wikipedia", "type", "recherche_photo", "site", "illustration")}}},
     "scenes": {"type": "array", "items": SCENE}}}
@@ -627,11 +628,40 @@ def _article_cands(url):
         if (attr.get("property") or attr.get("name") or "").lower() in ("og:image", "twitter:image") and attr.get("content"):
             out.append(urllib.parse.urljoin(base, attr["content"]))
     for src in re.findall(r"""<img[^>]+src=["'](https?://[^"']+\.(?:jpe?g|png|webp)[^"']*)["']""", page, re.I):
-        if not re.search(r"logo|icon|avatar|sprite|banner|pixel|ads?[/_.]", src, re.I):
+        if not re.search(r"logo|icon|avatar|sprite|banner|pixel|share|symbol|ads?[/_.]", src, re.I):
             out.append(src)
     out = list(dict.fromkeys(out))[:5]
     return [{"url": u, "credit": f"Photo : {dom}", "label": f"Photo de l'article source ({dom}) : à vérifier, souvent la photo officielle"}
             for u in out]
+
+
+def _presse_cands(requete):
+    """Photos des autres articles de la presse israélienne sur le même sujet (Bing Actualités en hébreu) : une
+    nouvelle marque ou enseigne n'a ni page Wikipédia ni banque d'images, mais la presse reprend ses visuels officiels."""
+    from concurrent.futures import ThreadPoolExecutor
+    nav = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36"}
+    flux = "https://www.bing.com/news/search?" + urllib.parse.urlencode({"format": "rss", "setlang": "he", "cc": "IL", "q": requete})
+    with urllib.request.urlopen(urllib.request.Request(flux, headers=nav), timeout=8) as r:
+        xml = r.read().decode("utf-8", "replace")
+    liens = [urllib.parse.unquote(u) for u in re.findall(r"[;?]url=(http[^&<]+)", xml)]
+    liens = [u for u in dict.fromkeys(liens) if "msn.com" not in u and u != ARTICLE_URL][:4]  # MSN : page sans images
+
+    def lire(lien):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(lien, headers=nav), timeout=8) as r:
+                base, page = r.geturl(), r.read(900000).decode("utf-8", "replace")
+        except Exception as e:
+            print("photo : presse indisponible :", lien[:80], e, file=sys.stderr)
+            return []
+        dom = re.sub(r"^https?://(www\.)?|/.*$", "", base)
+        for tag in re.findall(r"<meta[^>]*>", page, re.I):
+            attr = dict((k.lower(), v) for k, v in re.findall(r"""([\w:-]+)\s*=\s*["']([^"']*)["']""", tag))
+            if (attr.get("property") or attr.get("name") or "").lower() == "og:image" and attr.get("content"):
+                return [{"url": urllib.parse.urljoin(base, attr["content"]), "credit": f"Photo : {dom}",
+                         "label": f"Photo de presse ({dom}) sur le même sujet : à vérifier"}]
+        return []
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        return [c for l in ex.map(lire, liens) for c in l]
 
 
 def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
@@ -656,6 +686,9 @@ def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
         jobs.append(lambda: _site_cands(ent["site"]))
     if ARTICLE_URL:  # la photo de l'article : souvent le produit ou la marque exacte (ColamaX)
         jobs.append(lambda: _article_cands(ARTICLE_URL))
+    vedette = (ent.get("vedette") or "").strip()
+    if vedette:  # la marque ou le produit à montrer (Hyper Neto, pas Shufersal) : la presse a ses visuels
+        jobs.append(lambda: _presse_cands(ent.get("vedette_he") or vedette))
     for x in qs:
         jobs += [lambda x=x: _commons_cands(x, 8 if autres else 5), lambda x=x: _openverse_cands(x, 4, 2 if autres else 1),
                  lambda x=x: _pexels_cands(x, 4 if autres else 3), lambda x=x: _pixabay_cands(x, 4 if autres else 3),
@@ -680,8 +713,11 @@ def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
     ex.shutdown(wait=False, cancel_futures=True)
     def fkey(u):  # même fichier Wikimedia en plusieurs tailles = un seul candidat
         m = re.search(r"upload\.wikimedia\.org/wikipedia/[^/]+/(?:thumb/)?[0-9a-f]/[0-9a-f]{2}/([^/]+)", u)
-        return urllib.parse.unquote(m.group(1)).lower() if m else u
-    vus = {fkey(u) for u in exclure}
+        if m:
+            return urllib.parse.unquote(m.group(1)).lower()
+        m = re.search(r"/([^/]+?)_(?:x-)?large\.(?:jpe?g|png|webp)", u)  # ynet : la même photo en deux tailles
+        return m.group(1) if m else u
+    vus ={fkey(u) for u in exclure}
     cands = [c for c in list({fkey(c["url"]): c for c in reversed(cands)}.values())[::-1] if fkey(c["url"]) not in vus][:18]
 
     def dl(c):
@@ -712,7 +748,11 @@ def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
         "Classe les meilleures images pour la couverture d'un reel d'actualité économique israélienne, affichée EN PLEIN ÉCRAN "
         "(un logo, lui, reste dans un petit cercle). "
         "Elle doit attirer l'œil dans le fil Instagram.\n"
-        f"Sujet : « {nom} » (type : {typ}). Extrait de l'article : {contexte[:900]}\n"
+        + (f"PRIORITÉ ABSOLUE : la marque, l'enseigne ou le produit « {vedette} ». Une image où on le VOIT (son enseigne, son "
+           "magasin, son emballage, son logo, y compris le visuel officiel d'un magasin à venir) passe avant tout le reste ; "
+           "le logo ou les magasins de la société mère ne viennent qu'après. Écarte les images barrées d'un titre ou du logo "
+           "d'un média.\n" if vedette else "") +
+        f"Sujet :« {nom} » (type : {typ}). Extrait de l'article : {contexte[:900]}\n"
         f"Ce qu'on veut : {voulu}.\n\n"
         "Règles :\n"
         "- Exactitude absolue : la bonne entité, jamais un homonyme, une autre entreprise, un autre pays ou un ancien logo "

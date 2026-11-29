@@ -1,0 +1,248 @@
+"""« La semaine en chiffres » : carrousel du bilan hebdomadaire de la Bourse de Tel-Aviv et du shekel.
+
+Lancé le vendredi après la clôture (déclencheur du relais Cloudflare, repository_dispatch « semaine ») :
+  1. relève les chiffres de la semaine : TA-35 et TA-125, plus fortes hausses et baisses parmi les grandes valeurs
+     (Yahoo Finance), dollar et euro (taux de référence de la Banque d'Israël), taux directeur (Banque d'Israël) ;
+  2. rend les 8 slides, les héberge chez Cloudinary ;
+  3. envoie le tout au relais (« SEMAINE|id|données ») : le relais crée la ligne du Sheet et demande l'approbation
+     sur Telegram. Approuvé, le post part samedi soir au créneau de sortie de Shabbat (priorité sur l'actualité).
+
+Usage :
+  python semaine.py            -> production (ne fait rien si Shabbat commence dans moins de 30 minutes)
+  python semaine.py --apercu   -> aperçu « MAQUETTE » sur Telegram, sans ligne dans le Sheet ni publication
+"""
+import base64, datetime as dt, json, os, sys, tempfile, time, urllib.request
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+IL = ZoneInfo("Asia/Jerusalem")
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36"}
+KICKER = "LA SEMAINE EN CHIFFRES"  # reconnu par la file de publication (colonne F) : priorité au créneau de sortie de Shabbat
+INDICES = {"TA-35": "TA35.TA", "TA-125": "^TA125.TA"}
+# Grandes valeurs de la Bourse de Tel-Aviv suivies pour les plus fortes hausses et baisses (nom affiché, symbole Yahoo).
+# Ce n'est pas la composition officielle du TA-35 : les slides disent « parmi N grandes valeurs suivies ».
+VALEURS = {
+    "Teva": "TEVA", "Nice": "NICE", "Elbit Systems": "ESLT", "Banque Leumi": "LUMI", "Banque Hapoalim": "POLI",
+    "Banque Discount": "DSCT", "Mizrahi Tefahot": "MZTF", "First International": "FIBI", "ICL": "ICL", "Bezeq": "BEZQ",
+    "Azrieli": "AZRG", "Delek Group": "DLEKG", "Nova": "NVMI", "Tower Semiconductor": "TSEM", "Ormat": "ORA",
+    "Enlight": "ENLT", "Phoenix": "PHOE", "Harel Assurances": "HARL", "Clal Assurances": "CLIS",
+    "Migdal Assurances": "MGDL", "BIG": "BIG", "Amot": "AMOT", "Alony-Hetz": "ALHE", "Melisron": "MLSR",
+    "Shapir": "SPEN", "NewMed Energy": "NWMD", "OPC Energy": "OPCE", "Strauss": "STRS", "Shufersal": "SAE",
+    "Camtek": "CAMT", "El Al": "ELAL",
+}
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+NB = " "
+
+
+def get_json(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        return json.load(r)
+
+
+def yahoo(sym):
+    """Clôtures quotidiennes sur 3 mois : {date: clôture}."""
+    d = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym + ('' if '.' in sym else '.TA'))}"
+                 "?range=3mo&interval=1d")["chart"]["result"][0]
+    tz = ZoneInfo(d["meta"].get("exchangeTimezoneName") or "Asia/Jerusalem")
+    return {dt.datetime.fromtimestamp(t, tz).date(): c
+            for t, c in zip(d["timestamp"], d["indicators"]["quote"][0]["close"]) if c}
+
+
+def boi_taux(code, debut):
+    """Taux de référence de la Banque d'Israël (série RER_USD_ILS, RER_EUR_ILS) : {date: taux}."""
+    u = (f"https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/{code}"
+         f"?startperiod={debut.isoformat()}&format=csv")
+    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r:
+        lignes = r.read().decode("utf-8").splitlines()
+    tete = lignes[0].split(",")
+    i, j = tete.index("TIME_PERIOD"), tete.index("OBS_VALUE")
+    return {dt.date.fromisoformat(x.split(",")[i]): float(x.split(",")[j]) for x in lignes[1:] if x.split(",")[j]}
+
+
+def avant(serie, jour):
+    """Dernière valeur connue au plus tard ce jour-là : (date, valeur)."""
+    k = max((d for d in serie if d <= jour), default=None)
+    return (k, serie[k]) if k else (None, None)
+
+
+def pct(a, b):
+    return (b / a - 1) * 100
+
+
+def f_pct(x, signe=True):
+    s = f"{x:+.1f}" if signe else f"{abs(x):.1f}"
+    return s.replace(".", ",").replace("-", "-") + NB + "%"
+
+
+def f_num(x, dec=0):
+    s = f"{x:,.{dec}f}".replace(",", " ").replace(".", ",")
+    return s.replace(" ", NB)
+
+
+def date_fr(d, annee=False):
+    return f"{d.day if d.day > 1 else '1er'} {MOIS[d.month - 1]}" + (f" {d.year}" if annee else "")
+
+
+def releve():
+    idx = {k: yahoo(s) for k, s in INDICES.items()}
+    fin = max(idx["TA-35"])  # dernière séance connue
+    ref = max(d for d in idx["TA-35"] if d <= fin - dt.timedelta(days=7))  # clôture de la semaine précédente
+    ref2 = max(d for d in idx["TA-35"] if d <= ref - dt.timedelta(days=7))
+    seances = sorted(d for d in idx["TA-35"] if ref < d <= fin)
+    out = {"fin": fin, "ref": ref, "debut": seances[0], "indices": {}}
+    for k, s in idx.items():
+        jours = sorted(d for d in s if ref <= d <= fin)
+        var_j = [(d, pct(s[p], s[d])) for p, d in zip(jours, jours[1:])]
+        out["indices"][k] = {"cloture": s[fin], "var": pct(s[ref], s[fin]), "var_prec": pct(avant(s, ref2)[1], s[ref]),
+                             "meilleure": max(var_j, key=lambda x: abs(x[1])) if var_j else None}
+    valeurs = []
+    for nom, sym in VALEURS.items():
+        try:
+            s = yahoo(sym)
+            a, b = avant(s, ref)[1], avant(s, fin)[1]
+            if a and b and avant(s, fin)[0] == fin:
+                valeurs.append((nom, pct(a, b)))
+        except Exception as e:
+            print("valeur indisponible :", nom, e, file=sys.stderr)
+    valeurs.sort(key=lambda x: x[1])
+    out["hausses"], out["baisses"], out["n_valeurs"] = valeurs[::-1][:3], valeurs[:3], len(valeurs)
+    out["devises"] = {}
+    for nom, code in (("Dollar", "RER_USD_ILS"), ("Euro", "RER_EUR_ILS")):
+        s = boi_taux(code, ref - dt.timedelta(days=10))
+        (d1, v1), (d0, v0) = avant(s, fin), avant(s, ref)
+        semaine = {d: v for d, v in s.items() if ref < d <= fin}
+        out["devises"][nom] = {"taux": v1, "date": d1, "avant": v0, "var": pct(v0, v1),
+                               "max": max(semaine.items(), key=lambda x: x[1]) if semaine else None,
+                               "min": min(semaine.items(), key=lambda x: x[1]) if semaine else None}
+    t = get_json("https://boi.org.il/PublicApi/GetInterest")
+    out["taux_directeur"] = {"taux": t["currentInterest"], "decision": dt.date.fromisoformat(t["lastPublishedDate"][:10]),
+                             "prochaine": dt.date.fromisoformat(t["nextInterestDate"][:10])}
+    return out
+
+
+def tendance(x):
+    return "hausse" if x > 0.05 else "baisse" if x < -0.05 else "neutre"
+
+
+def contenu(r):
+    """Slides, légende, hashtags et contrôle des chiffres à partir du relevé."""
+    t35, t125 = r["indices"]["TA-35"], r["indices"]["TA-125"]
+    usd, eur = r["devises"]["Dollar"], r["devises"]["Euro"]
+    periode = (f"Du {date_fr(r['debut'])} au {date_fr(r['fin'], True)}" if r["debut"].month != r["fin"].month
+               else f"Du {r['debut'].day} au {date_fr(r['fin'], True)}")
+
+    def phrase_indice(nom, x):
+        sens = "en hausse" if x["var"] > 0 else "en baisse" if x["var"] < 0 else "stable"
+        base = ("L'indice des 35 premières capitalisations" if nom == "TA-35" else "L'indice élargi") + f" termine la semaine {sens}"
+        m = x["meilleure"]
+        if m and abs(m[1]) >= 1.5:
+            base += (f", porté par une séance de {f_pct(m[1])} {JOURS[m[0].weekday()]}" if m[1] > 0
+                     else f", pénalisé par une séance de {f_pct(m[1])} {JOURS[m[0].weekday()]}")
+        if nom == "TA-125" and abs(x["var_prec"]) >= 1:
+            base += (f", après un recul de {f_pct(x['var_prec'], False)} la semaine précédente" if x["var_prec"] < 0
+                     else f", après une hausse de {f_pct(x['var_prec'], False)} la semaine précédente")
+        return base + "."
+
+    shekel = ("Le shekel se renforce sur la semaine" if usd["var"] < -0.2 and eur["var"] < -0.2 else
+              "Le shekel recule sur la semaine" if usd["var"] > 0.2 and eur["var"] > 0.2 else
+              "Le shekel stable sur la semaine" if abs(usd["var"]) <= 0.2 and abs(eur["var"]) <= 0.2 else
+              "Le shekel face au dollar et à l'euro")
+    texte_devises = f"Taux de référence de la Banque d'Israël {JOURS[usd['date'].weekday()]}."
+    for d, v in [usd["max"], usd["min"]]:
+        if abs(pct(usd["taux"], v)) >= 0.5:  # écart notable avec la fin de semaine
+            texte_devises += f" Le dollar avait atteint {f_num(v, 2 if round(v, 2) == round(v, 3) else 3)}{NB}₪ {JOURS[d.weekday()]}."
+            break
+    td = r["taux_directeur"]
+    liste = lambda l: " et ".join(", ".join(f"{n} ({f_pct(v)})" for n, v in l).rsplit(", ", 1))
+    slides = [
+        {"type": "cover", "kicker": KICKER, "titre": "Bourse de Tel-Aviv et shekel : le bilan de la semaine", "texte": periode,
+         "chiffre": "", "tendance": "neutre"},
+        {"type": "point", "kicker": "", "chiffre": f_pct(t35["var"]), "tendance": tendance(t35["var"]),
+         "titre": f"TA-35 : {f_num(t35['cloture'])} points", "texte": phrase_indice("TA-35", t35)},
+        {"type": "point", "kicker": "", "chiffre": f_pct(t125["var"]), "tendance": tendance(t125["var"]),
+         "titre": f"TA-125 : {f_num(t125['cloture'])} points", "texte": phrase_indice("TA-125", t125)},
+        {"type": "point", "kicker": "LES PLUS FORTES HAUSSES", "chiffre": f_pct(r["hausses"][0][1]), "tendance": "hausse",
+         "titre": r["hausses"][0][0],
+         "texte": f"Suivie de {liste(r['hausses'][1:])}, parmi {r['n_valeurs']} grandes valeurs suivies."},
+        {"type": "point", "kicker": "LES PLUS FORTES BAISSES", "chiffre": f_pct(r["baisses"][0][1]),
+         "tendance": tendance(r["baisses"][0][1]), "titre": r["baisses"][0][0],
+         "texte": f"Suivie de {liste(r['baisses'][1:])}, parmi {r['n_valeurs']} grandes valeurs suivies."},
+        {"type": "point", "kicker": "TAUX DE CHANGE", "chiffre": "", "tendance": "neutre",
+         "lignes": ";".join(f"{n}|{f_num(x['taux'], 3)}{NB}₪|{f_pct(x['var'])}" for n, x in (("Dollar", usd), ("Euro", eur))),
+         "titre": shekel, "texte": texte_devises},
+        {"type": "point", "kicker": "À RETENIR", "chiffre": f_num(td["taux"], 2) + NB + "%", "tendance": "neutre",
+         "titre": "Taux directeur de la Banque d'Israël",
+         "texte": f"Dernière décision le {date_fr(td['decision'])}, prochaine le {date_fr(td['prochaine'], td['prochaine'].year != r['fin'].year)}."},
+        {"type": "cta", "kicker": "", "chiffre": "", "tendance": "neutre", "titre": "Le bilan de la semaine, chaque samedi soir",
+         "texte": "Enregistrez ce post et suivez @bizhakesef pour l'actualité économique d'Israël."},
+    ]
+    bourse = ("rebondit" if t35["var"] > 0 and r["indices"]["TA-35"]["var_prec"] < 0 else
+              "progresse" if t35["var"] > 0 else "recule" if t35["var"] < 0 else "fait du surplace")
+    sh = {"Le shekel se renforce sur la semaine": "le shekel se renforce", "Le shekel recule sur la semaine": "le shekel recule",
+          "Le shekel stable sur la semaine": "le shekel reste stable"}.get(shekel, "le shekel partagé entre dollar et euro")
+    m = t35["meilleure"]
+    seance = (f", avec une séance de {f_pct(m[1])} {JOURS[m[0].weekday()]}" if m and abs(m[1]) >= 1.5 else "")
+    que_b = "qu'" if r["baisses"][0][0][:1].upper() in "AEIOUYÉÈH" else "que "  # élision : qu'El Al
+    titre = f"La semaine en chiffres : la Bourse de Tel-Aviv {bourse}, {sh}"
+    caption = (
+        f"{titre} 📊\n\n"
+        f"{periode.replace('Du', 'Du', 1)}, le TA-35 {'gagne' if t35['var'] >= 0 else 'perd'} {f_pct(t35['var'], False)} à {f_num(t35['cloture'])} points "
+        f"et le TA-125 {'gagne' if t125['var'] >= 0 else 'perd'} {f_pct(t125['var'], False)} à {f_num(t125['cloture'])} points{seance}. "
+        f"Parmi les grandes valeurs, {r['hausses'][0][0]} {'progresse' if r['hausses'][0][1] >= 0 else 'recule'} de {f_pct(r['hausses'][0][1], False)}, "
+        f"tandis {que_b}{r['baisses'][0][0]} {'recule' if r['baisses'][0][1] < 0 else 'progresse'} de {f_pct(r['baisses'][0][1], False)}.\n\n"
+        f"Le dollar termine la semaine à {f_num(usd['taux'], 3)}{NB}₪ ({f_pct(usd['var'])}) et l'euro à {f_num(eur['taux'], 3)}{NB}₪ "
+        f"({f_pct(eur['var'])}). Le taux directeur de la Banque d'Israël est de {f_num(td['taux'], 2)}{NB}%.\n\n"
+        "📌 Enregistrez ce post pour retrouver les chiffres de la semaine.\n"
+        "Suivez @bizhakesef : le bilan de la semaine revient chaque samedi soir.\n"
+        "📰 Sources : Banque d'Israël, Yahoo Finance")
+    tags = "#BourseDeTelAviv #Shekel #EconomieIsraelienne #LaSemaineEnChiffres"
+    verif = (f"Séances du {r['debut'].isoformat()} au {r['fin'].isoformat()}, comparées à la clôture du {r['ref'].isoformat()} (Yahoo Finance).\n"
+             + "\n".join(f"{k} : {x['cloture']:.2f} ({x['var']:+.2f} %)" for k, x in r["indices"].items())
+             + f"\nDollar {usd['avant']} → {usd['taux']} ; euro {eur['avant']} → {eur['taux']} (Banque d'Israël, {usd['date']})"
+             + f"\nTaux directeur {td['taux']} % (décision du {td['decision']})")
+    return {"titre": titre[:120], "slides": slides, "caption": caption, "tags": tags, "verif": verif}
+
+
+def shabbat_proche():
+    """Vrai si l'entrée de Shabbat (Jérusalem) est dans moins de 30 minutes ou déjà passée : on n'envoie rien."""
+    try:
+        d = get_json("https://www.hebcal.com/shabbat?cfg=json&geonameid=281184&M=on")
+        bougies = [dt.datetime.fromisoformat(i["date"]) for i in d["items"] if i.get("category") == "candles"]
+        now = dt.datetime.now(IL)
+        return any(b.date() == now.date() and now >= b - dt.timedelta(minutes=30) for b in bougies)
+    except Exception as e:
+        print("horaires de Shabbat indisponibles :", e, file=sys.stderr)
+        return False
+
+
+def main():
+    apercu = "--apercu" in sys.argv
+    if not apercu and shabbat_proche():
+        print("Shabbat commence bientôt : rien n'est envoyé.")
+        return
+    import render_slides as RS, notify
+    r = releve()
+    c = contenu(r)
+    now = dt.datetime.now(IL)
+    jid = now.strftime("%Y%m%d%H%M%S")
+    job = {"id": jid, "date": now.strftime("%d/%m/%Y"), "source": "Banque d'Israël, Yahoo Finance", "slides": c["slides"]}
+    files = RS.render_all(job, tempfile.mkdtemp())
+    print(c["verif"])
+    if apercu:
+        import photo_choice as PC
+        cap = "🧪 MAQUETTE, ne sera pas publiée : « La semaine en chiffres »"
+        PC._tg("sendMediaGroup", {"chat_id": os.environ["ADMIN_CHAT_ID"].strip(), "media": json.dumps(
+            [{"type": "photo", "media": f"attach://p{i}", **({"caption": cap} if i == 0 else {})} for i in range(len(files))])},
+            {f"p{i}": (f"p{i}.jpg", Path(f).read_bytes(), "image/jpeg") for i, f in enumerate(files)})
+        PC.send_text(f"🧪 Légende de la maquette :\n\n{c['caption']}\n\n{c['tags']}\n\n🔎 {c['verif']}"[:4096])
+        return
+    urls = [RS.upload_image(p, f"semaine-{jid}-{i + 1}") for i, p in enumerate(files)]
+    donnees = {"titre": c["titre"], "caption": c["caption"], "tags": c["tags"], "verif": c["verif"], "urls": urls,
+               "kicker": KICKER, "source": "Banque d'Israël, Yahoo Finance"}
+    notify.tell_make(f"SEMAINE|{jid}|" + base64.b64encode(json.dumps(donnees, ensure_ascii=False).encode()).decode())
+
+
+if __name__ == "__main__":
+    import urllib.parse  # noqa: F401 (utilisé par yahoo)
+    main()

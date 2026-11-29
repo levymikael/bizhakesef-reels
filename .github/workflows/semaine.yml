@@ -25,7 +25,10 @@ jobs:
       - name: Installer Playwright (Chrome est déjà présent sur la machine)
         run: pip install -q playwright
       - name: Bilan de la semaine
-        run: python semaine.py ${{ github.event.action == 'semaine_apercu' && '--apercu' || '' }}
+        env:
+          TYPE: ${{ github.event.action }}
+        run: if [ "$TYPE" = "semaine_apercu" ]; then python semaine.py --apercu; else python semaine.py; fi
       - name: Signaler un échec
         if: failure()
-        run: python -c "import photo_choice as PC; PC.send_text('❌ « La semaine en chiffres » : la préparation a échoué (GitHub Actions, run ${{ github.run_id }}). Rien ne sera publié samedi.')"
+        run: |
+          python -c "import photo_choice as PC; PC.send_text('❌ « La semaine en chiffres » : la préparation a échoué (GitHub Actions, run ${{ github.run_id }}). Rien ne sera publié samedi.')"

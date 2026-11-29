@@ -10,6 +10,7 @@
     <img class="photo" src="{{photo}}" alt="">
     <div class="kicker">{{kicker}}</div>
     <div class="chiffre fit" data-max="230" data-min="120">{{chiffre}}</div>
+    <div class="lignes">{{lignes}}</div>
     <h1 class="titre fit" data-max="92" data-min="56">{{titre}}</h1>
     <p class="texte fit" data-max="58" data-min="38">{{texte}}</p>
     <div class="follow">Suivre @bizhakesef</div>
@@ -21,6 +22,19 @@
 </div>
 <script>
 (function () {
+  // 0. Lignes « nom|valeur|variation » séparées par « ; » (ex. dollar et euro sur une même slide)
+  var lg = document.querySelector(".lignes");
+  if (lg && lg.textContent.trim()) {
+    var rows = lg.textContent.split(";"); lg.textContent = "";
+    rows.forEach(function (r) {
+      var c = r.split("|");
+      ["nom", "val", "var"].forEach(function (k, i) {
+        var d = document.createElement("div"); d.className = "l-" + k; d.textContent = (c[i] || "").trim();
+        if (k === "var") d.classList.add(/^[-−]/.test(d.textContent) ? "neg" : /^\+/.test(d.textContent) ? "pos" : "nul");
+        lg.appendChild(d);
+      });
+    });
+  }
   // 1. Typographie française : espace insécable avant ? ! : ; % et entre un nombre et son unité
   var NB = String.fromCharCode(160);
   var rules = [

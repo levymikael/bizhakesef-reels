@@ -223,6 +223,12 @@ def main():
         return
     import render_slides as RS, notify
     r = releve()
+    for _ in range(4):  # séance du jour pas encore publiée par Yahoo : on attend un peu (jours de Bourse : lundi à vendredi)
+        if apercu or r["fin"] >= dt.datetime.now(IL).date() or dt.datetime.now(IL).weekday() > 4 or shabbat_proche():
+            break
+        print("séance du jour pas encore disponible, nouvel essai dans 5 minutes", file=sys.stderr)
+        time.sleep(300)
+        r = releve()
     c = contenu(r)
     now = dt.datetime.now(IL)
     jid = now.strftime("%Y%m%d%H%M%S")

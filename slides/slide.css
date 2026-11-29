@@ -115,3 +115,13 @@ html, body { width: 1080px; height: 1350px; background: #FFFFFF; }
 /* (portrait) la zone texte, élément flex, ne doit pas créer son propre plan au-dessus du dégradé */
 .serie-portrait.t-cover .body, .serie-portrait.t-cover .body:has(.photo:not([src=""])) { z-index: auto; justify-content: flex-end; gap: 30px; padding-bottom: 10px; }
 .serie-portrait.t-cover::before, .serie-portrait.t-cover::after { z-index: 3; }
+
+/* Lignes de valeurs (dollar et euro…) : nom, valeur, variation */
+.lignes { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 28px 34px;
+  background: #EEF3FF; border-radius: 28px; padding: 34px 40px; }
+.lignes:empty { display: none; }
+.l-nom { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 50px; color: var(--ink); }
+.l-val { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 112px; letter-spacing: -.03em; color: var(--blue); text-align: right; white-space: nowrap; }
+.l-var { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 46px; white-space: nowrap; }
+/* variations en gris : pour une devise, la baisse n'est ni bonne ni mauvaise selon le lecteur */
+.l-var { color: var(--muted); }

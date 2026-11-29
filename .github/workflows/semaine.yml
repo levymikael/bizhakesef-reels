@@ -1,0 +1,31 @@
+name: La semaine en chiffres Bizhakesef
+
+# Le vendredi après la clôture de la Bourse : carrousel du bilan de la semaine (TA-35, TA-125, valeurs, dollar, euro,
+# taux directeur), envoyé pour approbation sur Telegram. Approuvé, il part samedi au créneau de sortie de Shabbat.
+# Déclenché par le relais Cloudflare (cron du vendredi, plus fiable que celui de GitHub) : repository_dispatch « semaine ».
+# « semaine_apercu » : maquette sur Telegram, sans ligne dans le Sheet ni publication.
+on:
+  repository_dispatch:
+    types: [semaine, semaine_apercu]
+
+jobs:
+  semaine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      MAKE_HOOK_URL: ${{ secrets.MAKE_HOOK_URL }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      PW_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer Playwright (Chrome est déjà présent sur la machine)
+        run: pip install -q playwright
+      - name: Bilan de la semaine
+        run: python semaine.py ${{ github.event.action == 'semaine_apercu' && '--apercu' || '' }}
+      - name: Signaler un échec
+        if: failure()
+        run: python -c "import photo_choice as PC; PC.send_text('❌ « La semaine en chiffres » : la préparation a échoué (GitHub Actions, run ${{ github.run_id }}). Rien ne sera publié samedi.')"

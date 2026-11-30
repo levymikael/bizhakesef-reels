@@ -20,7 +20,8 @@ from pathlib import Path
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 KEY = os.environ["GEMINI_API_KEY"]
 TEXT_MODELS = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest",
-               "gemini-3.1-flash-lite"]  # Lite d'abord (Flash limité à 20 requêtes/jour) ; relais sur d'autres générations
+               "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemma-4-31b-it"]  # Lite d'abord (Flash limité à 20 requêtes/jour) ; relais sur d'autres générations
+# Relais ajoutés le 30/11 : Gemini 3.8 Flash (génération récente), puis Gemma 4 (quota séparé, remplace Cerebras devenu payant)
 # Choix des photos : le modèle le plus exigeant d'abord (peu d'appels par jour), puis les modèles habituels
 RANK_MODELS = ["gemini-flash-latest", "gemini-3.6-flash"] + [m for m in TEXT_MODELS if m not in ("gemini-flash-latest", "gemini-3.6-flash")]
 TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]

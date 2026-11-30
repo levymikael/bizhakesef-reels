@@ -33,8 +33,10 @@ FEEDS = [  # Substack bloque GitHub (403) : lu via le relais r.jina.ai
 ]
 EDITIONS = {"semaine": {"nb": 5, "fenetre": "36 heures", "heure": 8},
             "shabbat": {"nb": 3, "fenetre": "48 heures, vendredi et samedi compris", "heure": 21}}
-MODELS = ["gemini-flash-latest", "gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.5-flash-lite"]
-WAITS = [1, 20, 40, 60, 120]
+# Relais ajoutés le 30/11 : Gemini 3.8 Flash, puis Gemma 4 (quota séparé, hors modèles Gemini saturés)
+MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-3.5-flash",
+          "gemini-3.5-flash-lite", "gemma-4-31b-it"]
+WAITS = [1, 20, 20, 40, 60, 120, 30]
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["sujets"],
     "properties": {"sujets": {"type": "array", "items": {
@@ -69,7 +71,7 @@ def gemini(body, cle="sujets"):
                                          headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=300) as r:
                 d = json.load(r)
-            return json.loads("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"]))[cle]
+            return json.loads("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought")))[cle]
         except Exception as e:
             print(f"{model} : {e}", file=sys.stderr)
     return None

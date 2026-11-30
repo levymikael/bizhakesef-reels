@@ -3,7 +3,7 @@ name: Stats Instagram Bizhakesef
 # Relevé des statistiques (compte, audience, posts) directement dans l'API Instagram, sans service tiers.
 on:
   repository_dispatch:
-    types: [stats]
+    types: [stats, stats_hebdo]
   workflow_dispatch:
 
 jobs:
@@ -17,4 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Relever les statistiques
-        run: python stats.py
+        env:
+          TYPE: ${{ github.event.action }}
+        run: if [ "$TYPE" = "stats_hebdo" ]; then python stats.py --hebdo; else python stats.py; fi

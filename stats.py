@@ -72,6 +72,10 @@ def main():
             p[x["name"]] = round(v / 1000, 1) if x["name"] == "ig_reels_avg_watch_time" else v  # ms -> s
         if "erreur" in ins:
             p["erreur"] = ins["erreur"]
+        if reel:  # taux de passage (part des spectateurs qui swipent tout de suite) : appel séparé, la métrique est récente
+            sk = g(f"{m['id']}/insights", metric="reels_skip_rate")
+            for x in sk.get("data", []):
+                p["skip_rate"] = x["values"][0]["value"] if x.get("values") else x.get("total_value", {}).get("value")
         posts.append(p)
     out["posts"] = posts
     # Compte, jour par jour
@@ -87,9 +91,70 @@ def main():
         if "erreur" not in d:
             out.setdefault("total_30j", {})[metric] = (d.get("data") or [{}])[0].get("total_value", {}).get("value")
     out["jours"] = dict(sorted(jours.items()))
+    if "--hebdo" in sys.argv:
+        hebdo(out)
     print("STATS_JSON_DEBUT")
     print(json.dumps(out, ensure_ascii=False))
     print("STATS_JSON_FIN")
+
+
+def hebdo(out):
+    """Bilan de la semaine sur Telegram (dimanche matin) : 7 derniers jours comparés aux 7 précédents."""
+    import statistics as st
+    import photo_choice as PC
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Asia/Jerusalem")
+    now = dt.datetime.now(dt.timezone.utc)
+    def quand(p):
+        return dt.datetime.strptime(p["date"][:16], "%Y-%m-%dT%H:%M").replace(tzinfo=dt.timezone.utc)
+    sem = [p for p in out["posts"] if now - quand(p) <= dt.timedelta(days=7) and now - quand(p) >= dt.timedelta(hours=12)]
+    prec = [p for p in out["posts"] if dt.timedelta(days=7) < now - quand(p) <= dt.timedelta(days=14)]
+    def indic(ps):
+        if not ps:
+            return None
+        r = [p.get("reach") or 0 for p in ps]
+        tot = sum(r) or 1
+        w = [p["ig_reels_avg_watch_time"] for p in ps if p.get("ig_reels_avg_watch_time")]
+        sk = [p["skip_rate"] for p in ps if p.get("skip_rate") is not None]
+        return {"n": len(ps), "mediane": round(st.median(r)), "partages": 100 * sum(p.get("shares") or 0 for p in ps) / tot,
+                "enreg": 100 * sum(p.get("saved") or 0 for p in ps) / tot, "vision": st.median(w) if w else None,
+                "skip": st.median(sk) if sk else None}
+    a, b = indic(sem), indic(prec)
+    if not a:
+        PC.send_text("📈 Bilan de la semaine : aucun post publié ces 7 derniers jours.")
+        return
+    jours = out.get("jours", {})
+    lim = (now - dt.timedelta(days=7)).strftime("%Y-%m-%d"), (now - dt.timedelta(days=14)).strftime("%Y-%m-%d")
+    abo = sum(v.get("follower_count") or 0 for k, v in jours.items() if k > lim[0])
+    abo_b = sum(v.get("follower_count") or 0 for k, v in jours.items() if lim[1] < k <= lim[0])
+    def fl(x, n=1):
+        return "—" if x is None else f"{x:.{n}f}".replace(".", ",")
+    def comp(x, y, n=1, suffixe=""):
+        return fl(x, n) + suffixe + ("" if not b or y is None else f" (semaine précédente : {fl(y, n)}{suffixe})")
+    titre = lambda p: (p.get("titre") or "").split("\n")[0][:60]
+    jour = lambda p: ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"][quand(p).astimezone(tz).weekday()] + quand(p).astimezone(tz).strftime(" %H h %M")
+    ligne = lambda p: (f"• {titre(p)}\n   {jour(p)} · portée {p.get('reach') or 0} · {p.get('shares') or 0} partages · "
+                       f"{p.get('saved') or 0} enreg." + (f" · vu {fl(p['ig_reels_avg_watch_time'])} s" if p.get("ig_reels_avg_watch_time") else ""))
+    tri = sorted(sem, key=lambda p: -(p.get("reach") or 0))
+    abonnes = out.get("compte", {}).get("followers_count")
+    t = [f"📈 Bilan de la semaine @bizhakesef ({len(sem)} posts)", "",
+         f"Abonnés : {abonnes} ({abo:+d} cette semaine" + (f", {abo_b:+d} la précédente)" if b else ")"),
+         f"Portée médiane par post : {comp(a['mediane'], b and b['mediane'], 0)}",
+         f"Partages pour 100 personnes atteintes : {comp(a['partages'], b and b['partages'], 2)}",
+         f"Enregistrements pour 100 personnes atteintes : {comp(a['enreg'], b and b['enreg'], 2)}",
+         f"Durée de visionnage médiane des reels : {comp(a['vision'], b and b['vision'], 1, ' s')}"]
+    if a["skip"] is not None:
+        t.append(f"Taux de passage médian (swipe immédiat) : {comp(a['skip'], b and b['skip'], 0, ' %')}")
+    t += ["", "🏆 Les meilleurs", *[ligne(p) for p in tri[:3]], "", "📉 Les plus faibles", *[ligne(p) for p in tri[-2:][::-1] if p not in tri[:3]]]
+    # Repères (playbook) : ce qui fait circuler un post
+    reperes = []
+    if a["partages"] < 1:
+        reperes.append("partages sous 1 pour 100 : les sujets « à envoyer à un proche » (argent, quotidien, histoires) restent la priorité")
+    if a["vision"] is not None and a["vision"] < 6:
+        reperes.append("visionnage médian sous 6 s : l'accroche des 3 premières secondes est le premier levier")
+    if reperes:
+        t += ["", "🔎 À surveiller : " + " ; ".join(reperes) + "."]
+    PC.send_text("\n".join(t)[:4096])
 
 
 if __name__ == "__main__":

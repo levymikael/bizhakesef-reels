@@ -41,6 +41,8 @@ def envoyer(images, legende):
     urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{TG}/sendMediaGroup", body,
                                                   {"Content-Type": f"multipart/form-data; boundary={b}"}), timeout=60)
 
+if os.environ.get("SUJETS", "").strip() not in ("", "null"):  # sujets passés dans le déclenchement
+    SUJETS = json.loads(os.environ["SUJETS"])
 
 with ThreadPoolExecutor(4) as ex:
     for nom, sujet in SUJETS:

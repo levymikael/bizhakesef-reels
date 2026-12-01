@@ -9,6 +9,7 @@ STYLE = ("single glossy 3D object, centered, occupying about 45% of the frame, l
          "polished gold and deep royal blue materials, soft studio lighting, subtle reflection, "
          "plain smooth deep navy blue background with a soft blue radial glow behind the object, "
          "minimalist premium 3D icon render, no text, no letters, no words, no numbers")
+VARIANTES = ["front view", "three-quarter view, slightly from above", "dramatic low angle, rim light"]
 SUJETS = [
     ("Bizhakesef", "a thick golden coin standing upright with a simple abstract emblem"),
     ("Portraits (micro)", "a vintage golden studio microphone, like for an interview"),
@@ -21,7 +22,7 @@ SUJETS = [
 def gen(sujet, seed):
     r = urllib.request.Request(
         f"https://api.cloudflare.com/client/v4/accounts/{ACC}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-        json.dumps({"prompt": f"{sujet}, {STYLE}", "steps": 8, "seed": seed}).encode(),
+        json.dumps({"prompt": f"{sujet}, {VARIANTES[seed]}, {STYLE}", "steps": 8}).encode(),
         {"Authorization": f"Bearer {TOK}", "Content-Type": "application/json"})
     return base64.b64decode(json.load(urllib.request.urlopen(r, timeout=120))["result"]["image"])
 
@@ -44,7 +45,7 @@ def envoyer(images, legende):
 with ThreadPoolExecutor(4) as ex:
     for nom, sujet in SUJETS:
         res = []
-        for f in [ex.submit(gen, sujet, s) for s in (11, 22, 33)]:
+        for f in [ex.submit(gen, sujet, s) for s in range(3)]:
             try:
                 res.append(f.result())
             except urllib.error.HTTPError as e:

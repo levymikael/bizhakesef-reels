@@ -1,6 +1,6 @@
 """Propositions de couvertures pour les stories à la une, générées par FLUX (Cloudflare Workers AI) et envoyées sur Telegram.
 Déclenché à la main : repository_dispatch « couvertures ». Rien n'est publié sur Instagram."""
-import base64, json, os, urllib.request, uuid
+import base64, json, os, urllib.error, urllib.request, uuid
 from concurrent.futures import ThreadPoolExecutor
 
 ACC, TOK = os.environ["CLOUDFLARE_ACCOUNT_ID"].strip(), os.environ["CLOUDFLARE_API_TOKEN"].strip()
@@ -47,6 +47,8 @@ with ThreadPoolExecutor(4) as ex:
         for f in [ex.submit(gen, sujet, s) for s in (11, 22, 33)]:
             try:
                 res.append(f.result())
+            except urllib.error.HTTPError as e:
+                print(nom, "échec :", e, e.read()[:300])
             except Exception as e:
                 print(nom, "échec :", e)
         if res:

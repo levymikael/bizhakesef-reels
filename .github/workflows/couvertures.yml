@@ -1,0 +1,20 @@
+name: Couvertures à la une Bizhakesef
+
+# Propositions de couvertures pour les stories à la une (FLUX, Cloudflare Workers AI), envoyées sur Telegram.
+# Déclenché à la main : repository_dispatch « couvertures ». Ne publie rien sur Instagram.
+on:
+  repository_dispatch:
+    types: [couvertures]
+
+jobs:
+  couvertures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python covers_ia.py

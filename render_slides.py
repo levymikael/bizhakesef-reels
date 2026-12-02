@@ -26,6 +26,37 @@ def serie(job):
     return "portrait" if "PORTRAIT" in k else "savoir" if "SAVIEZ" in k else "actu"
 
 
+MAX_FAITS = 5  # carrousel d'actu : couverture, 5 faits au plus, « À retenir », fin = 8 slides
+
+
+def nettoyer(job):
+    """Garde-fous sur la sortie de l'IA, pour les carrousels d'actu :
+    - retire les slides vides (une « À retenir » sans texte, un fait sans chiffre ni texte) ;
+    - efface un titre qui ne fait que répéter le chiffre (« 239 » puis « 239 magasins ») ;
+    - limite à MAX_FAITS slides de faits, les plus importants venant en premier."""
+    if serie(job) != "actu":
+        return job["slides"]
+    vide = lambda x: not (x or "").strip()
+    norm = lambda x: re.sub(r"[\s  ]", "", (x or "").lower())
+    out, faits = [], 0
+    for s in job["slides"]:
+        s = dict(s)
+        if s.get("type") == "point":
+            retenir = "RETENIR" in (s.get("kicker") or "").upper()
+            if vide(s.get("texte")) and (retenir or vide(s.get("chiffre"))):
+                continue
+            if retenir and norm(s.get("titre")) in ("àretenir", "aretenir"):
+                s["titre"] = ""
+            if not vide(s.get("chiffre")) and norm(s.get("titre")).startswith(norm(s.get("chiffre"))):
+                s["titre"] = ""
+            if not retenir:
+                faits += 1
+                if faits > MAX_FAITS:
+                    continue
+        out.append(s)
+    return out
+
+
 def render_all(job, out_dir):
     from playwright.sync_api import sync_playwright
     out_dir = Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
@@ -70,6 +101,7 @@ if __name__ == "__main__":
     job = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     if isinstance(job.get("slides"), str):  # Make peut transmettre le tableau sous forme de texte JSON
         job["slides"] = json.loads(job["slides"])
+    job["slides"] = nettoyer(job)  # carrousels d'actu seulement (pas le bilan de la semaine, rendu par semaine.py)
     if "--local" in sys.argv:
         print([str(p) for p in render_all(job, sys.argv[sys.argv.index("--local") + 1])])
         sys.exit()

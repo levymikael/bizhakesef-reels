@@ -38,9 +38,13 @@ def nettoyer(job):
         return job["slides"]
     vide = lambda x: not (x or "").strip()
     norm = lambda x: re.sub(r"[\s  ]", "", (x or "").lower())
-    out, faits = [], 0
+    out, faits, vus = [], 0, {""}
     for s in job["slides"]:
         s = dict(s)
+        emo = (s.get("emoji") or "").strip()
+        if emo in vus or s.get("type") == "cta" or "RETENIR" in (s.get("kicker") or "").upper():
+            emo = ""  # un emoji ne sert qu'une fois, jamais sur « À retenir » ni sur la fin
+        s["emoji"] = emo; vus.add(emo)
         if s.get("type") == "point":
             retenir = "RETENIR" in (s.get("kicker") or "").upper()
             if vide(s.get("texte")) and (retenir or vide(s.get("chiffre"))):

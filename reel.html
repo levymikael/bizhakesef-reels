@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Color+Emoji&display=block" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root { --blue: #0038B8; --blue2: #2F6BFF; --ink: #0B1B3F; --muted: #5B6B8C; --soft: #EEF3FF;
@@ -51,6 +51,9 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #fff; 
 .bar { position: absolute; left: 60px; top: 740px; height: 22px; border-radius: 11px; }
 .mini { position: absolute; right: 60px; top: 340px; width: 170px; height: 170px; border-radius: 50%; overflow: hidden;
         border: 8px solid var(--blue); background: #fff; }
+.emo { position: absolute; right: 60px; top: 250px; width: 230px; height: 230px; border-radius: 50%; background: #fff;
+       display: grid; place-items: center; font-family: 'Noto Color Emoji', sans-serif; font-size: 140px; line-height: 1;
+       box-shadow: 0 24px 60px rgba(11,27,63,.18), 0 0 0 12px rgba(0,56,184,.08); }
 .mini img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .mini.logo img { object-fit: contain; padding: 22px; }
 
@@ -201,8 +204,9 @@ function sceneHTML(s, i) {
   const arrow = s.tendance === "hausse" ? "▲" : s.tendance === "baisse" ? "▼" : "";
   const top = n ? 830 : 560;
   const mini = s.photo ? `<div class="mini ${s.photo.logo ? "logo" : ""} a" data-k="pop" data-d=".15"><img src="${s.photo.src}"></div>` : "";
+  const emo = !s.photo && s.emoji ? `<div class="emo a" data-k="sticker" data-d=".2">${esc(s.emoji)}</div>` : "";  // objet concret (🍔, 👟…)
   return `<div class="scene" id="s${i}">
-    ${s.kicker ? `<div class="kicker a" data-k="left">${esc(s.kicker)}</div>` : ""}${mini}
+    ${s.kicker ? `<div class="kicker a" data-k="left">${esc(s.kicker)}</div>` : ""}${mini}${emo}
     ${s.chiffre ? `<div class="big a" data-k="pop" data-d=".05" style="color:${col};font-size:${String(s.chiffre).length > 9 ? 170 : 230}px">
         ${arrow ? `<span class="arrow a" data-k="drop" data-d=".3">${arrow}</span>` : ""}<span class="cnt" data-i="${i}">${esc(s.chiffre)}</span></div>
       <div class="bar a" data-k="grow" data-d=".25" style="background:${col}"></div>` : ""}

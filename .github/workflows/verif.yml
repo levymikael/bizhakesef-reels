@@ -1,0 +1,20 @@
+name: Contrôle de publication
+
+# Le Worker lance ce contrôle environ 1 h 15 après chaque créneau : un post est-il vraiment paru sur Instagram ?
+on:
+  repository_dispatch:
+    types: [verif_publication]
+
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      JOB: ${{ toJSON(github.event.client_payload) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier la dernière publication
+        run: python verif_publication.py

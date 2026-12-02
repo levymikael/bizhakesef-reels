@@ -125,3 +125,11 @@ html, body { width: 1080px; height: 1350px; background: #FFFFFF; }
 .l-var { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 46px; white-space: nowrap; }
 /* variations en gris : pour une devise, la baisse n'est ni bonne ni mauvaise selon le lecteur */
 .l-var { color: var(--muted); }
+
+/* Emoji « sticker » : l'objet concret de la slide (🍔, 👟, ⛽…), en pastille inclinée à droite */
+.emoji { align-self: flex-end; display: grid; place-items: center; width: 250px; height: 250px; margin: -10px 10px -50px 0;
+  border-radius: 50%; background: #FFFFFF; box-shadow: 0 18px 40px rgba(11, 27, 63, .16), 0 0 0 10px var(--soft);
+  font-family: 'Noto Color Emoji', sans-serif; font-size: 150px; line-height: 1; transform: rotate(-8deg); }
+.emoji:empty { display: none; }
+.t-cover .emoji { align-self: flex-start; margin: 0 0 6px 6px; }
+.serie-portrait .emoji { background: #12295E; box-shadow: 0 0 0 10px rgba(242, 193, 78, .35); }

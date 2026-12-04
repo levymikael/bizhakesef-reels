@@ -915,9 +915,22 @@ def compose_montage(paires, job_id):
 
 
 def _telecharger(c):
-    with urllib.request.urlopen(urllib.request.Request(c["url"], headers=UA), timeout=40) as r:
-        data = r.read()
-    return {**c, "data": data, "mime": "image/png" if data[1:4] == b"PNG" else "image/jpeg"}
+    # Certains sites (presse israélienne, Wikimedia parfois) refusent les serveurs GitHub (403) alors que l'image
+    # s'ouvre normalement ailleurs : on réessaie avec un navigateur, puis via le proxy d'images public wsrv.nl.
+    essais = [(c["url"], UA),
+              (c["url"], {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36"}),
+              ("https://wsrv.nl/?url=" + urllib.parse.quote(c["url"], safe="") + "&output=png", UA)]
+    err = None
+    for url, h in essais:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40) as r:
+                data = r.read()
+            if len(data) > 500:
+                return {**c, "data": data, "mime": "image/png" if data[1:4] == b"PNG" else "image/jpeg"}
+        except Exception as e:
+            err = e
+            print("image refusée :", url[:90], e)
+    raise err or RuntimeError("image vide : " + c["url"])
 
 
 CLES = ("url", "credit", "label", "logo", "nom", "ia")

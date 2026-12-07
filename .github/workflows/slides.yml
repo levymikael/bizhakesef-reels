@@ -14,13 +14,14 @@ jobs:
       CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
       CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
       MAKE_HOOK_URL: ${{ secrets.MAKE_HOOK_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
       JOB_ID: ${{ github.event.client_payload.id }}
       PW_CHANNEL: chrome
     steps:
       - uses: actions/checkout@v4
       - name: Installer Playwright (Chrome est déjà présent sur la machine)
-        run: pip install -q playwright
+        run: pip install -q playwright pillow
       - name: Préparer la commande
         env:
           PAYLOAD: ${{ toJSON(github.event.client_payload) }}

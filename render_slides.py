@@ -70,7 +70,7 @@ def render_all(job, out_dir):
         br = pw.chromium.launch(**kw)
         page = br.new_page(viewport={"width": 1080, "height": 1350}, device_scale_factor=1)
         for i, s in enumerate(slides):
-            values = {**s, "num": i + 1, "total": len(slides), "source": job.get("source", ""), "date": job.get("date", ""),
+            values = {**s, "num": i + 1, "total": job.get("total") or len(slides), "source": job.get("source", ""), "date": job.get("date", ""),
                       "serie": serie(job)}
             f = out_dir / f"slide-{i + 1}.html"
             f.write_text(page_html(values), encoding="utf-8")
@@ -101,8 +101,58 @@ def upload_image(path, public_id):
         return json.load(r)["secure_url"]
 
 
+def photo_telegram(file_id, public_id):
+    """Photo envoyée au bot Telegram -> hébergée chez Cloudinary (le lien Telegram contient le jeton du bot)."""
+    import io, urllib.parse
+    tok = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+    with urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/getFile?" + urllib.parse.urlencode({"file_id": file_id}), timeout=30) as r:
+        path = json.load(r)["result"]["file_path"]
+    with urllib.request.urlopen(f"https://api.telegram.org/file/bot{tok}/{path}", timeout=60) as r:
+        data = r.read()
+    f = Path(f"tg-{public_id}.jpg")
+    try:
+        from PIL import Image
+        Image.open(io.BytesIO(data)).convert("RGB").save(f, "JPEG", quality=92)
+    except ImportError:
+        f.write_bytes(data)
+    return upload_image(f, public_id)
+
+
+def modifier_couverture(job):
+    """Retouche demandée sur Telegram : nouveau titre et/ou nouvelle photo de couverture ; seule la slide 1 est refaite.
+    job : {"id", "urls": [slides actuelles], "edit": {"titre"?, "file_id"?, "sans_photo"?, "cover": secours}, "source", "date"}"""
+    import base64
+    sys.path.insert(0, str(HERE))
+    import photo_choice as PC
+    from notify import tell_make
+    cle = f"slides-{job['id']}"
+    base = PC.load_plan(cle) or {}
+    e = job["edit"]
+    cover = dict(base.get("cover") or e.get("cover") or {})
+    cover["type"] = "cover"
+    ts = str(int(time.time()))
+    if e.get("titre"):
+        cover["titre"] = e["titre"]
+    if e.get("sans_photo"):
+        cover["photo"] = cover["credit"] = ""
+    if e.get("file_id"):
+        cover["photo"] = photo_telegram(e["file_id"], f"couv-{job['id']}-{ts}")
+        cover["credit"] = e.get("credit", "")  # légende de la photo sur Telegram, affichée après la source
+    src, date = base.get("source", job.get("source", "")), base.get("date", job.get("date", ""))
+    urls = job["urls"]
+    vu = src + (f" · {cover['credit']}" if cover.get("credit") else "")
+    f = render_all({"id": job["id"], "source": vu, "date": date, "slides": [cover], "total": len(urls)}, "slides_out")[0]
+    urls = [upload_image(f, f"slide-{job['id']}-1-{ts}")] + urls[1:]  # nom neuf : pas d'ancienne image en cache
+    PC.save_plan(cle, {"cover": cover, "source": src, "date": date})
+    print("\n".join(urls))
+    tell_make(f"SLIDES|{job['id']}|" + ",".join(urls) + "|" + base64.b64encode((cover.get("titre") or "").encode()).decode())
+
+
 if __name__ == "__main__":
     job = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    if job.get("edit"):
+        modifier_couverture(job)
+        sys.exit()
     if isinstance(job.get("slides"), str):  # Make peut transmettre le tableau sous forme de texte JSON
         job["slides"] = json.loads(job["slides"])
     job["slides"] = nettoyer(job)  # carrousels d'actu seulement (pas le bilan de la semaine, rendu par semaine.py)
@@ -113,5 +163,10 @@ if __name__ == "__main__":
     urls = [upload_image(p, f"slide-{job['id']}-{i + 1}") for i, p in enumerate(files)]
     print("\n".join(urls))
     sys.path.insert(0, str(HERE))
+    try:  # la couverture est gardée pour pouvoir la retoucher depuis Telegram (titre, photo)
+        import photo_choice as PC
+        PC.save_plan(f"slides-{job['id']}", {"cover": job["slides"][0], "source": job.get("source", ""), "date": job.get("date", "")})
+    except Exception as e:
+        print("couverture non enregistrée :", e, file=sys.stderr)
     from notify import tell_make
     tell_make(f"SLIDES|{job['id']}|" + ",".join(urls))

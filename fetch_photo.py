@@ -30,6 +30,8 @@ if job.get("pdf"):
                 "s'il est visible, sinon « inconnu ». Ligne 2 : « Date : » et la date de publication si elle est visible. Puis le titre, "
                 "le chapô et tout le corps de l'article, paragraphe par paragraphe, dans l'ordre de lecture. Ignore les menus, publicités, "
                 "commentaires et articles liés. Si le PDF ne contient pas d'article, réponds seulement : PAS D'ARTICLE")
+    if job.get("nom"):
+        consigne += f" Indice pour le média : le fichier s'appelle « {job['nom']} » (le nom d'un site y figure souvent)."
     body = {"contents": [{"parts": [{"text": consigne},
                                     {"inlineData": {"mimeType": "application/pdf", "data": base64.b64encode(data).decode()}}]}]}
     d = R.first_ok([m for m in R.TEXT_MODELS if not m.startswith("gemma")], body)  # Gemini seul lit les PDF

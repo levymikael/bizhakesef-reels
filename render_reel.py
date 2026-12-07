@@ -1162,7 +1162,8 @@ def render(job, out):
     step("slides téléchargées")
     import photo_choice as PC
     saved = PC.load_plan(job["id"]) if job.get("id") and not job.get("plan") else None
-    if (job.get("photo") is not None or job.get("autres")) and saved:  # le plan déjà établi est repris tel quel
+    retouche = bool(job.get("titre_couv") or job.get("photo_perso"))  # retouche demandée sur Telegram
+    if (job.get("photo") is not None or job.get("autres") or retouche) and saved:  # le plan déjà établi est repris tel quel
         plan = {k: v for k, v in saved.items() if k in ("entite", "scenes", "retire")}
     else:
         actu = not info and not job.get("caption", "").lstrip().lower().startswith("le saviez-vous")
@@ -1171,6 +1172,22 @@ def render(job, out):
         slides = [p for k, p in enumerate(slides) if k not in plan["retire"]]
         n = len(slides)
     step("analyse Gemini terminée")
+    if retouche:  # titre et/ou photo de couverture imposés depuis Telegram ; le reste du plan ne change pas
+        base = dict(saved or plan)
+        if job.get("titre_couv"):
+            plan["scenes"][0]["titre"] = job["titre_couv"].strip()
+            base["scenes"] = plan["scenes"]
+        if job.get("photo_perso"):
+            from render_slides import photo_telegram
+            pp = job["photo_perso"]
+            c = {"url": photo_telegram(pp["file_id"], f"photo-{job['id']}-{int(time.time())}"), "credit": pp.get("credit", ""),
+                 "label": "Photo envoyée sur Telegram", "logo": False}
+            base["photo_candidats"] = [c] + [x for x in base.get("photo_candidats", []) if x.get("url") != c["url"]]
+            job["photo"] = 1
+        base["montage"] = None
+        PC.save_plan(job["id"], base)
+        saved = base
+        job.pop("mode", None)
     en_cours = bool((saved or {}).get("montage"))
     if en_cours and (job.get("photo") is not None or job.get("autres")):  # montage : choix image par image
         r = etape_montage(job, saved, PC)

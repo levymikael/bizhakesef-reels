@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 5
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
       CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
       CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
@@ -26,4 +27,4 @@ jobs:
         run: python fetch_photo.py job.json
       - name: Signaler un échec
         if: failure()
-        run: python -c "from notify import tell_make; tell_make('PHOTOERR|x|La récupération de la photo a échoué (GitHub Actions, run ${{ github.run_id }}). Vérifie le secret TELEGRAM_BOT_TOKEN.')"
+        run: python -c "from notify import tell_make; tell_make('PHOTOERR|x|La récupération de la photo ou du PDF a échoué (GitHub Actions, run ${{ github.run_id }}). Vérifie le secret TELEGRAM_BOT_TOKEN.')"

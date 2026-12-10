@@ -66,6 +66,26 @@ def avant(serie, jour):
     return (k, serie[k]) if k else (None, None)
 
 
+def record(serie, jour):
+    """Plus bas ou plus haut depuis au moins 6 mois au jour donné : (sens, mois, tout_l_historique) ou None.
+    Même règle que l'alerte shekel du bot (worker/src/shekel.js)."""
+    pts = sorted((d, v) for d, v in serie.items() if d <= jour)
+    d, v = pts[-1]
+    for sens in ("bas", "haut"):
+        k = len(pts) - 2
+        while k >= 0 and (pts[k][1] > v if sens == "bas" else pts[k][1] < v):
+            k -= 1
+        mois = int((d - (pts[k][0] if k >= 0 else pts[0][0])).days / 30.44)
+        if mois >= 6:
+            return sens, mois, k < 0
+    return None
+
+
+def duree(r):
+    _, mois, tout = r
+    return (f"depuis plus de {mois // 12} ans" if tout else f"depuis {mois // 12} ans" if mois >= 24 else f"depuis {mois} mois")
+
+
 def pct(a, b):
     return (b / a - 1) * 100
 
@@ -109,12 +129,13 @@ def releve():
     out["hausses"], out["baisses"], out["n_valeurs"] = valeurs[::-1][:3], valeurs[:3], len(valeurs)
     out["devises"] = {}
     for nom, code in (("Dollar", "RER_USD_ILS"), ("Euro", "RER_EUR_ILS")):
-        s = boi_taux(code, ref - dt.timedelta(days=10))
+        s = boi_taux(code, ref - dt.timedelta(days=1170))  # 3 ans : pour situer le taux (« plus bas depuis… »)
         (d1, v1), (d0, v0) = avant(s, fin), avant(s, ref)
         semaine = {d: v for d, v in s.items() if ref < d <= fin}
         out["devises"][nom] = {"taux": v1, "date": d1, "avant": v0, "var": pct(v0, v1),
                                "max": max(semaine.items(), key=lambda x: x[1]) if semaine else None,
-                               "min": min(semaine.items(), key=lambda x: x[1]) if semaine else None}
+                               "min": min(semaine.items(), key=lambda x: x[1]) if semaine else None,
+                               "record": record(s, d1)}
     t = get_json("https://boi.org.il/PublicApi/GetInterest")
     out["taux_directeur"] = {"taux": t["currentInterest"], "decision": dt.date.fromisoformat(t["lastPublishedDate"][:10]),
                              "prochaine": dt.date.fromisoformat(t["nextInterestDate"][:10])}
@@ -148,7 +169,16 @@ def contenu(r):
               "Le shekel recule sur la semaine" if usd["var"] > 0.2 and eur["var"] > 0.2 else
               "Le shekel stable sur la semaine" if abs(usd["var"]) <= 0.2 and abs(eur["var"]) <= 0.2 else
               "Le shekel face au dollar et à l'euro")
-    texte_devises = f"Taux de référence de la Banque d'Israël {JOURS[usd['date'].weekday()]}."
+    # Le dollar ou l'euro à un plus bas / plus haut depuis au moins 6 mois : c'est l'information qui intéresse le plus
+    # (post du 26/11/2026 : 5 304 personnes touchées, 189 partages) ; elle passe en titre de la slide et en légende.
+    records = [(nom, x["record"]) for nom, x in (("le dollar", usd), ("l'euro", eur)) if x["record"]]
+    phrases_record = [f"{d[0].upper() + d[1:]} termine à son plus {x[0]} niveau {duree(x)}." for d, x in records]
+    FACE = {"le dollar": "face au dollar", "l'euro": "face à l'euro"}
+    if records:
+        dev, rec = max(records, key=lambda x: x[1][1])
+        shekel = (f"Le shekel au plus {'fort' if rec[0] == 'bas' else 'faible'} "
+                  f"{FACE[dev]} {duree(rec)}")
+    texte_devises = " ".join(phrases_record + [f"Taux de référence de la Banque d'Israël {JOURS[usd['date'].weekday()]}."])
     for d, v in [usd["max"], usd["min"]]:
         if abs(pct(usd["taux"], v)) >= 0.5:  # écart notable avec la fin de semaine
             texte_devises += f" Le dollar avait atteint {f_num(v, 2 if round(v, 2) == round(v, 3) else 3)}{NB}₪ {JOURS[d.weekday()]}."
@@ -180,7 +210,8 @@ def contenu(r):
     bourse = ("rebondit" if t35["var"] > 0 and r["indices"]["TA-35"]["var_prec"] < 0 else
               "progresse" if t35["var"] > 0 else "recule" if t35["var"] < 0 else "fait du surplace")
     sh = {"Le shekel se renforce sur la semaine": "le shekel se renforce", "Le shekel recule sur la semaine": "le shekel recule",
-          "Le shekel stable sur la semaine": "le shekel reste stable"}.get(shekel, "le shekel partagé entre dollar et euro")
+          "Le shekel stable sur la semaine": "le shekel reste stable"}.get(
+        shekel, shekel[0].lower() + shekel[1:] if records else "le shekel partagé entre dollar et euro")
     m = t35["meilleure"]
     seance = (f", avec une séance de {f_pct(m[1])} {JOURS[m[0].weekday()]}" if m and abs(m[1]) >= 1.5 else "")
     que_b = "qu'" if r["baisses"][0][0][:1].upper() in "AEIOUYÉÈH" else "que "  # élision : qu'El Al
@@ -192,7 +223,7 @@ def contenu(r):
         f"Parmi les grandes valeurs, {r['hausses'][0][0]} {'progresse' if r['hausses'][0][1] >= 0 else 'recule'} de {f_pct(r['hausses'][0][1], False)}, "
         f"tandis {que_b}{r['baisses'][0][0]} {'recule' if r['baisses'][0][1] < 0 else 'progresse'} de {f_pct(r['baisses'][0][1], False)}.\n\n"
         f"Le dollar termine la semaine à {f_num(usd['taux'], 3)}{NB}₪ ({f_pct(usd['var'])}) et l'euro à {f_num(eur['taux'], 3)}{NB}₪ "
-        f"({f_pct(eur['var'])}). Le taux directeur de la Banque d'Israël est de {f_num(td['taux'], 2)}{NB}%.\n\n"
+        f"({f_pct(eur['var'])}){(' : ' + ' et '.join(f"{d} à son plus {x[0]} niveau {duree(x)}" for d, x in records)) if records else ''}. Le taux directeur de la Banque d'Israël est de {f_num(td['taux'], 2)}{NB}%.\n\n"
         "📌 Enregistrez ce post pour retrouver les chiffres de la semaine.\n"
         "Suivez @bizhakesef : le bilan de la semaine revient chaque samedi soir.\n"
         "📰 Sources : Banque d'Israël, Yahoo Finance")

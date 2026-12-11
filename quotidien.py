@@ -71,7 +71,9 @@ def rediger(posts):
     texte = "\n\n".join(f"[id {p['id']}] {p['titre']}\n{(p.get('caption') or '')[:1500]}" for p in posts)
     body = {"contents": [{"parts": [{"text": PROMPT + texte}]}],
             "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": SCHEMA}}
-    d = R.first_ok(R.TEXT_MODELS, body)
+    # Modèle le plus solide d'abord (rendez-vous hebdomadaire : la qualité compte plus que la vitesse)
+    modeles = ["gemini-flash-latest", "gemini-3.6-flash"] + [m for m in R.TEXT_MODELS if "lite" in m]
+    d = R.first_ok(modeles, body)
     out = json.loads("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought")))
     ids = {p["id"] for p in posts}
     vus, points = set(), []
@@ -87,6 +89,19 @@ def rediger(posts):
             next(p for p in posts if p["id"] == x["id"])["titre"])
         if not nombres or any(n not in src and n.replace(",", ".") not in src for n in nombres):
             x["chiffre"] = ""
+    for x in points:
+        x["legende"] = re.sub(r"\s*@bizhakesef\.?", "", x.get("legende") or "").strip()
+        # L'extrait cité doit se retrouver dans le post : sinon c'est signalé à l'approbation
+        p = next(q for q in posts if q["id"] == x["id"])
+        extrait = (x.get("verification") or "").split("←")[-1].strip(" «»\"'.")
+        if len(extrait) < 25 or norm(extrait)[:60] not in norm(p.get("caption")) + norm(p["titre"]):
+            x["verification"] = f"⚠️ extrait à vérifier dans le post : {x.get('verification')}"
+    # Le titre de couverture ne doit pas annoncer un mois que tous les points ne partagent pas
+    for m in MOIS:
+        if m in out.get("titre_couverture", "").lower() and not all(m in (x["texte"] + x["legende"]).lower() for x in points[:5]):
+            out["titre_couverture"] = re.sub(rf"\s*(en|de|dès|à partir de)?\s*{m}", "", out["titre_couverture"], flags=re.I).strip(" :,")
+            if not out["titre_couverture"].lower().endswith("pour vous"):
+                out["titre_couverture"] += " : ce qui change pour vous" if ":" not in out["titre_couverture"] else ""
     out["points"] = points[:5]
     if len(out["points"]) < 3:
         out["pertinent"] = False

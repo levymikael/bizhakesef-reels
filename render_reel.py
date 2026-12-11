@@ -672,6 +672,63 @@ def _presse_cands(requete):
         return [c for l in ex.map(lire, liens) for c in l]
 
 
+THEMES_EN = {  # mots anglais des requêtes photo (recherche_photo, theme_photo) qui désignent un thème de la banque
+    "theme-shekel": ["shekel", "banknote", "currency", "exchange rate"],
+    "theme-immobilier": ["construction", "crane", "apartment", "housing", "real estate"],
+    "theme-supermarche": ["supermarket", "grocery", "shopping cart", "cashier"],
+    "theme-carburant": ["gas station", "fuel", "petrol", "gasoline"],
+    "theme-aerien": ["airliner", "airport", "ben gurion", "boeing", "airline"],
+    "theme-port": ["port", "container", "ashdod", "haifa"],
+    "theme-electricite": ["power plant", "power station", "electricity", "power line"],
+    "theme-hightech": ["startup", "high-tech", "tech office", "programmer"],
+    "theme-salaires": ["salary", "payslip", "paycheck", "tax"],
+    "knesset": ["knesset"],
+}
+
+
+def _norm(s):
+    s = unicodedata.normalize("NFKD", (s or "").lower().replace("’", "'"))
+    return " " + re.sub(r"[^a-z0-9']+", " ", "".join(ch for ch in s if not unicodedata.combining(ch))).strip() + " "
+
+
+def _banque():
+    try:
+        return json.loads(Path(__file__).with_name("banque.json").read_text(encoding="utf-8")).get("entites", {})
+    except Exception:
+        return {}
+
+
+def _banque_cands(ent, contexte):
+    """Photos choisies à l'avance (reel/banque.json) : (celles de l'entité, à placer en tête ; celles des thèmes,
+    soumises au classement). Elles sont mélangées pour ne pas toujours ouvrir sur la même image."""
+    import random
+    b = _banque()
+    if not b:
+        return [], []
+    cible = _norm(" | ".join(ent.get(c) or "" for c in ("nom", "vedette", "wikipedia")))
+    requetes = _norm(" | ".join(ent.get(c) or "" for c in ("recherche_photo", "theme_photo")))
+    texte = _norm(contexte[:1500])
+    vedette = _norm(ent.get("vedette"))
+
+    def cands(slug, e):
+        ims = [{"url": i["url"], "credit": i.get("credit", ""), "label": f"Photo de la banque bizhakesef ({slug}) : {i.get('label', '')}",
+                "banque": slug} for i in e.get("images", [])]
+        random.shuffle(ims)
+        return ims
+    tete, pool = [], []
+    for slug, e in b.items():
+        noms = [_norm(n) for n in e.get("noms", []) if len(n) > 2]
+        if e.get("type") != "theme" and any(n in cible for n in noms):
+            # la marque à montrer est une autre (ColamaX chez Rami Levy) : la banque passe au classement, pas en tête
+            if vedette.strip() and not any(n in vedette for n in noms):
+                pool += cands(slug, e)
+            else:
+                tete += cands(slug, e)
+        elif any(_norm(m) in texte for m in e.get("mots", [])) or any(_norm(m) in requetes for m in THEMES_EN.get(slug, [])):
+            pool += cands(slug, e)[:2]
+    return tete, pool
+
+
 def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
     """Photos candidates pour la couverture, classées par Gemini : le logo pour une société ou une institution,
     le portrait pour une personne, une image concrète pour un sujet général ; jamais un bâtiment.
@@ -701,7 +758,8 @@ def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
         jobs += [lambda x=x: _commons_cands(x, 8 if autres else 5), lambda x=x: _openverse_cands(x, 4, 2 if autres else 1),
                  lambda x=x: _pexels_cands(x, 4 if autres else 3), lambda x=x: _pixabay_cands(x, 4 if autres else 3),
                  lambda x=x: _unsplash_cands(x, 4 if autres else 3)]
-    cands = []
+    tete, banque_pool = _banque_cands(ent, contexte)
+    cands = list(banque_pool)
     from concurrent.futures import wait
     ex = ThreadPoolExecutor(max_workers=16)
     futs = [ex.submit(j) for j in jobs]
@@ -736,12 +794,23 @@ def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
                 return {**c, "data": data, "mime": "image/png" if data[:4] == b"\x89PNG" else "image/jpeg"}
         except Exception as e:
             print("photo : téléchargement impossible :", c["url"][:80], e, file=sys.stderr)
+    tete = [c for c in tete if fkey(c["url"]) not in vus][:2]  # banque : 2 photos de l'entité en tête, d'autres au clic suivant
+    cands = [c for c in cands if c["url"] not in {t["url"] for t in tete}]
     ex = ThreadPoolExecutor(max_workers=8)
-    futs = [ex.submit(dl, c) for c in cands]
+    futs = [ex.submit(dl, c) for c in tete + cands]
     finis, _ = wait(futs, timeout=SOURCES_MAX_S)
-    cands = [f.result() for f in futs if f in finis and f.result()]
+    tous = [f.result() if f in finis else None for f in futs]
     ex.shutdown(wait=False, cancel_futures=True)
-    cands = list({hashlib.md5(c["data"]).hexdigest(): c for c in reversed(cands)}.values())[::-1]
+    n_tete = len(tete)
+    tete = [{**c, "logo": False} for c in tous[:n_tete] if c]
+    cands = [c for c in tous[n_tete:] if c]
+    deja = {hashlib.md5(c["data"]).hexdigest() for c in tete}
+    cands = [c for c in {hashlib.md5(c["data"]).hexdigest(): c for c in reversed(cands)}.values() if
+             hashlib.md5(c["data"]).hexdigest() not in deja][::-1]
+    if tete and len(tete) >= k:
+        return tete[:k]
+    if not cands and tete:
+        return tete
     if not cands:
         PHOTO_LOG.append({"nom": nom, "recherche": q, "candidats": [], "raison": "aucune image trouvée"})
         return []
@@ -791,6 +860,8 @@ def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
         "- Une « photo de l'article source » qui montre le produit, la marque ou la personne EXACTE du sujet (la canette "
         "de la marque, le dirigeant nommé) est souvent la photo officielle : classe-la en tête. Écarte-la si elle "
         "montre autre chose (bandeau publicitaire, autre sujet, photo d'illustration générique).\n"
+        "- Une « Photo de la banque bizhakesef » a été choisie à la main pour ce thème, libre de droits et de bonne qualité : "
+        "retiens-la dès qu'elle correspond au fait annoncé, écarte-la sinon.\n"
         "- Varie les propositions : des images franchement DIFFÉRENTES entre elles (par exemple un logo, un produit, un "
         "dirigeant, une scène), jamais deux logos ni deux photos presque identiques. Inclus au moins une image concrète "
         "du secteur ou de l'activité quand il y en a une bonne.\n"
@@ -815,7 +886,7 @@ def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
             res.append({**cands[i], "logo": bool(r.get("logo")) or cands[i]["mime"] == "image/png"})
     if not res and force:  # photo obligatoire : à défaut de mieux, les premières images trouvées, sans classement
         res = [{**c, "logo": c["mime"] == "image/png"} for c in cands]
-    return res[:k]
+    return (tete + res)[:k]
 
 
 def photo_dict(c):

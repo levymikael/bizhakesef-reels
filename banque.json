@@ -1,0 +1,1013 @@
+{
+ "entites": {
+  "rami-levy": {
+   "noms": [
+    "Rami Levy",
+    "Rami Levi"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982895/bizhakesef/banque/rami-levy-1.jpg",
+     "credit": "Photo : David Azagury / U.S. Embassy Jerusalem / Wikimedia Commons, CC BY 2.0",
+     "label": "Israel Hayom Forum for Israel-US Relations (48142019357)",
+     "source": "https://commons.wikimedia.org/wiki/File:Israel_Hayom_Forum_for_Israel-US_Relations_(48142019357).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982898/bizhakesef/banque/rami-levy-2.jpg",
+     "credit": "Photo : ישראל פרקר / Wikimedia Commons, CC BY 2.5",
+     "label": "96232 rami levy - the first store PikiWiki Israel",
+     "source": "https://commons.wikimedia.org/wiki/File:96232_rami_levy_-_the_first_store_PikiWiki_Israel.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982902/bizhakesef/banque/rami-levy-3.jpg",
+     "credit": "Photo : Hanay / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "סופרמרקט רמי לוי במתחם אינ' בר- יהודה במרכז תל חנן בעיר נשר על כביש 752",
+     "source": "https://commons.wikimedia.org/wiki/File:%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98_%D7%A8%D7%9E%D7%99_%D7%9C%D7%95%D7%99_%D7%91%D7%9E%D7%AA%D7%97%D7%9D_%D7%90%D7%99%D7%A0%27_%D7%91%D7%A8-_%D7%99%D7%94%D7%95%D7%93%D7%94_%D7%91%D7%9E%D7%A8%D7%9B%D7%96_%D7%AA%D7%9C_%D7%97%D7%A0%D7%9F_%D7%91%D7%A2%D7%99%D7%A8_%D7%A0%D7%A9%D7%A8_%D7%A2%D7%9C_%D7%9B%D7%91%D7%99%D7%A9_752.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982905/bizhakesef/banque/rami-levy-4.jpg",
+     "credit": "Photo : Laliv g / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Rami Levy Lines",
+     "source": "https://commons.wikimedia.org/wiki/File:Rami_Levy_Lines.jpg"
+    }
+   ]
+  },
+  "shufersal": {
+   "noms": [
+    "Shufersal",
+    "Hyper Neto"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982907/bizhakesef/banque/shufersal-1.jpg",
+     "credit": "Photo : Utilisateur:Djampa / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Jerusalem Agron Road 1 Shufersal Agron Sheli",
+     "source": "https://commons.wikimedia.org/wiki/File:Jerusalem_Agron_Road_1_Shufersal_Agron_Sheli.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982909/bizhakesef/banque/shufersal-2.jpg",
+     "credit": "Photo : Hovev / Wikimedia Commons, Public domain",
+     "label": "Shufersal-Talpiot",
+     "source": "https://commons.wikimedia.org/wiki/File:Shufersal-Talpiot.JPG"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982912/bizhakesef/banque/shufersal-3.jpg",
+     "credit": "Photo : ניר ודל / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "רשת שיווק",
+     "source": "https://commons.wikimedia.org/wiki/File:%D7%A8%D7%A9%D7%AA_%D7%A9%D7%99%D7%95%D7%95%D7%A7.JPG"
+    }
+   ]
+  },
+  "carrefour-israel": {
+   "noms": [
+    "Carrefour Israël",
+    "Carrefour Israel",
+    "Yeinot Bitan"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982914/bizhakesef/banque/carrefour-israel-1.jpg",
+     "credit": "Photo : Chenspec / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Carrefour supermarket in Tel Aviv, April 2024 05",
+     "source": "https://commons.wikimedia.org/wiki/File:Carrefour_supermarket_in_Tel_Aviv,_April_2024_05.jpg"
+    }
+   ]
+  },
+  "victory": {
+   "noms": [
+    "Victory"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982916/bizhakesef/banque/victory-1.jpg",
+     "credit": "Photo : ‫יודקה yudkey‬‎ / Wikimedia Commons, CC BY 3.0",
+     "label": "Sderot. Supermarket \"Victory\", Peretz Centre. - panoramio",
+     "source": "https://commons.wikimedia.org/wiki/File:Sderot._Supermarket_%22Victory%22,_Peretz_Centre._-_panoramio.jpg"
+    }
+   ]
+  },
+  "el-al": {
+   "noms": [
+    "El Al"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982919/bizhakesef/banque/el-al-1.jpg",
+     "credit": "Photo : Michaelg2588 / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "El Al כנפון",
+     "source": "https://commons.wikimedia.org/wiki/File:El_Al_%D7%9B%D7%A0%D7%A4%D7%95%D7%9F.JPG"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982921/bizhakesef/banque/el-al-2.jpg",
+     "credit": "Photo : Peter Haas / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Gear Actuation-Boeing-737-800 EL-AL approaching VIE-DSC 3259w",
+     "source": "https://commons.wikimedia.org/wiki/File:Gear_Actuation-Boeing-737-800_EL-AL_approaching_VIE-DSC_3259w.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982923/bizhakesef/banque/el-al-3.jpg",
+     "credit": "Photo : Tomás Del Coro from Las Vegas, Nevada, USA / Wikimedia Commons, CC BY-SA 2.0",
+     "label": "4X-EDD El Al Israel Airlines Boeing 787-9 Dreamliner s.n 63392 Haifa (48063297278)",
+     "source": "https://commons.wikimedia.org/wiki/File:4X-EDD_El_Al_Israel_Airlines_Boeing_787-9_Dreamliner_s.n_63392_Haifa_(48063297278).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982925/bizhakesef/banque/el-al-4.jpg",
+     "credit": "Photo : Mitchul Hope / Wikimedia Commons, CC BY-SA 2.0",
+     "label": "20241029 141255 El Al Boeing 787-8 Dreamliner – 4X-ERC",
+     "source": "https://commons.wikimedia.org/wiki/File:20241029_141255_El_Al_Boeing_787-8_Dreamliner_%E2%80%93_4X-ERC.jpg"
+    }
+   ]
+  },
+  "arkia": {
+   "noms": [
+    "Arkia"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982929/bizhakesef/banque/arkia-1.jpg",
+     "credit": "Photo : דוידי ורדי / Wikimedia Commons, CC BY 2.5",
+     "label": "147529 airbus arkia airplane PikiWiki Israel",
+     "source": "https://commons.wikimedia.org/wiki/File:147529_airbus_arkia_airplane_PikiWiki_Israel.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982932/bizhakesef/banque/arkia-2.jpg",
+     "credit": "Photo : ronen fefer / Wikimedia Commons, CC BY-SA 2.0",
+     "label": "Arkia Airbus A321NEO 4X-AGK landing in Tel Aviv Coming from Heraklion",
+     "source": "https://commons.wikimedia.org/wiki/File:Arkia_Airbus_A321NEO_4X-AGK_landing_in_Tel_Aviv_Coming_from_Heraklion.jpg"
+    }
+   ]
+  },
+  "israir": {
+   "noms": [
+    "Israir"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982934/bizhakesef/banque/israir-1.jpg",
+     "credit": "Photo : MarcelX42 / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Berlin Brandenburg Airport Israir Airbus A320-232 4X-ABT (DSC06434)",
+     "source": "https://commons.wikimedia.org/wiki/File:Berlin_Brandenburg_Airport_Israir_Airbus_A320-232_4X-ABT_(DSC06434).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982936/bizhakesef/banque/israir-2.jpg",
+     "credit": "Photo : Fabrizio Berni / Wikimedia Commons, GFDL",
+     "label": "Airbus A320-232, Israir JP7662896",
+     "source": "https://commons.wikimedia.org/wiki/File:Airbus_A320-232,_Israir_JP7662896.jpg"
+    }
+   ]
+  },
+  "teva": {
+   "noms": [
+    "Teva"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982938/bizhakesef/banque/teva-1.jpg",
+     "credit": "Photo : Raysonho @ Open Grid Scheduler / Scalable Grid Engine / Wikimedia Commons, CC0",
+     "label": "TevaCanada4",
+     "source": "https://commons.wikimedia.org/wiki/File:TevaCanada4.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982940/bizhakesef/banque/teva-2.jpg",
+     "credit": "Photo : Raysonho @ Open Grid Scheduler / Scalable Grid Engine / Wikimedia Commons, CC0",
+     "label": "TevaCanada6",
+     "source": "https://commons.wikimedia.org/wiki/File:TevaCanada6.jpg"
+    }
+   ]
+  },
+  "elbit": {
+   "noms": [
+    "Elbit",
+    "Elbit Systems"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982942/bizhakesef/banque/elbit-1.jpg",
+     "credit": "Photo : TRTPUWU / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "601 (Elbit Hermes 900)",
+     "source": "https://commons.wikimedia.org/wiki/File:601_(Elbit_Hermes_900).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982944/bizhakesef/banque/elbit-2.jpg",
+     "credit": "Photo : Ronite / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Elbit Systems 900 take off",
+     "source": "https://commons.wikimedia.org/wiki/File:Elbit_Systems_900_take_off.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982947/bizhakesef/banque/elbit-3.jpg",
+     "credit": "Photo : Łukasz Golowanow &amp; Maciek Hypś, Konflikty.pl / Wikimedia Commons, Attribution",
+     "label": "Elbit Hermes 450",
+     "source": "https://commons.wikimedia.org/wiki/File:Elbit_Hermes_450.JPG"
+    }
+   ]
+  },
+  "iai": {
+   "noms": [
+    "IAI",
+    "Israel Aerospace Industries",
+    "Israel Aerospace"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982950/bizhakesef/banque/iai-1.jpg",
+     "credit": "Photo : Administration for the Development of Weapons and Technologi / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "IAF-Arrow-3-חץ-sq1666",
+     "source": "https://commons.wikimedia.org/wiki/File:IAF-Arrow-3-%D7%97%D7%A5-sq1666.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982952/bizhakesef/banque/iai-2.jpg",
+     "credit": "Photo : United States Missile Defense Agency / Wikimedia Commons, Public domain",
+     "label": "Arrow-3 Jan-03-2013 (c)",
+     "source": "https://commons.wikimedia.org/wiki/File:Arrow-3_Jan-03-2013_(c).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982954/bizhakesef/banque/iai-3.jpg",
+     "credit": "Photo : SSGT REYNALDO RAMON, USAF / Wikimedia Commons, Public domain",
+     "label": "IAI Heron 1 in flight 2.",
+     "source": "https://commons.wikimedia.org/wiki/File:IAI_Heron_1_in_flight_2.JPEG"
+    }
+   ]
+  },
+  "rafael": {
+   "noms": [
+    "Rafael"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982957/bizhakesef/banque/rafael-1.jpg",
+     "credit": "Photo : IDF Spokesperson's Unit photographer / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "IDF Iron Dome 2021",
+     "source": "https://commons.wikimedia.org/wiki/File:IDF_Iron_Dome_2021.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982960/bizhakesef/banque/rafael-2.jpg",
+     "credit": "Photo : Dr. Zachi Evenor and User:MathKnight / Wikimedia Commons, CC BY 2.0",
+     "label": "Iron-Dome--Our-IDF-2018-IZE-159",
+     "source": "https://commons.wikimedia.org/wiki/File:Iron-Dome--Our-IDF-2018-IZE-159.jpg"
+    }
+   ]
+  },
+  "iwi": {
+   "noms": [
+    "IWI",
+    "Israel Weapon Industries"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982963/bizhakesef/banque/iwi-1.jpg",
+     "credit": "Photo : Dr. Zachi Evenor / Wikimedia Commons, CC BY 2.0",
+     "label": "IDF Tavor X95 Flat-top - Independence Day 2019- IZE-129",
+     "source": "https://commons.wikimedia.org/wiki/File:IDF_Tavor_X95_Flat-top_-_Independence_Day_2019-_IZE-129.jpg"
+    }
+   ]
+  },
+  "bank-leumi": {
+   "noms": [
+    "Leumi",
+    "Bank Leumi",
+    "Banque Leumi"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982966/bizhakesef/banque/bank-leumi-1.jpg",
+     "credit": "Photo : Use the force / Wikimedia Commons, Public domain",
+     "label": "Bank leumi israel",
+     "source": "https://commons.wikimedia.org/wiki/File:Bank_leumi_israel.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982968/bizhakesef/banque/bank-leumi-2.jpg",
+     "credit": "Photo : גדולה עוגן, אמנית קרמיקה, נולדה ב-1929, ירושלים / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Ogen givataim 008",
+     "source": "https://commons.wikimedia.org/wiki/File:Ogen_givataim_008.JPG"
+    }
+   ]
+  },
+  "bank-hapoalim": {
+   "noms": [
+    "Hapoalim",
+    "Bank Hapoalim",
+    "Banque Hapoalim"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982970/bizhakesef/banque/bank-hapoalim-1.jpg",
+     "credit": "Photo : Utilisateur:Djampa - User:Djampa / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "West Jerusalem Zion Square Bank Hapoalim",
+     "source": "https://commons.wikimedia.org/wiki/File:West_Jerusalem_Zion_Square_Bank_Hapoalim.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982976/bizhakesef/banque/bank-hapoalim-2.jpg",
+     "credit": "Photo : Danny-w / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Bank HaPoalim - Neve Zeev, Beersheba",
+     "source": "https://commons.wikimedia.org/wiki/File:Bank_HaPoalim_-_Neve_Zeev,_Beersheba.jpg"
+    }
+   ]
+  },
+  "discount": {
+   "noms": [
+    "Discount",
+    "Bank Discount",
+    "Israel Discount Bank",
+    "Banque Discount"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982981/bizhakesef/banque/discount-1.jpg",
+     "credit": "Photo : Chenspec / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Discount Bank of Israel ATM in Tel Aviv, April 2024 06",
+     "source": "https://commons.wikimedia.org/wiki/File:Discount_Bank_of_Israel_ATM_in_Tel_Aviv,_April_2024_06.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982984/bizhakesef/banque/discount-2.jpg",
+     "credit": "Photo : Chenspec / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Discount Bank of Israel ATM in Tel Aviv, April 2024 05",
+     "source": "https://commons.wikimedia.org/wiki/File:Discount_Bank_of_Israel_ATM_in_Tel_Aviv,_April_2024_05.jpg"
+    }
+   ]
+  },
+  "mizrahi": {
+   "noms": [
+    "Mizrahi Tefahot",
+    "Mizrahi-Tefahot"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982988/bizhakesef/banque/mizrahi-1.jpg",
+     "credit": "Photo : יעקב / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Mizrachi0129",
+     "source": "https://commons.wikimedia.org/wiki/File:Mizrachi0129.JPG"
+    }
+   ]
+  },
+  "banque-israel": {
+   "noms": [
+    "Banque d'Israël",
+    "Bank of Israel",
+    "Amir Yaron"
+   ],
+   "type": "institution",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982991/bizhakesef/banque/banque-israel-1.jpg",
+     "credit": "Photo : U.S. Embassy Jerusalem / Wikimedia Commons, CC BY 2.0",
+     "label": "Visit of treasury Secretary Steven Mnuchin October 2019 (48976558731) (cropped)",
+     "source": "https://commons.wikimedia.org/wiki/File:Visit_of_treasury_Secretary_Steven_Mnuchin_October_2019_(48976558731)_(cropped).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982994/bizhakesef/banque/banque-israel-2.jpg",
+     "credit": "Photo : Kobi Gideon / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Isaac Herzog at the launch ceremony of a tribute to the medical teams in Israel, held at the Bank of Israel, December 2021 (KBG GPO1033)",
+     "source": "https://commons.wikimedia.org/wiki/File:Isaac_Herzog_at_the_launch_ceremony_of_a_tribute_to_the_medical_teams_in_Israel,_held_at_the_Bank_of_Israel,_December_2021_(KBG_GPO1033).jpg"
+    }
+   ]
+  },
+  "zim": {
+   "noms": [
+    "Zim",
+    "ZIM"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982996/bizhakesef/banque/zim-1.jpg",
+     "credit": "Photo : Daniel Ramirez from Honolulu, USA / Wikimedia Commons, CC BY 2.0",
+     "label": "Container Ship Zim Virginia (4423755964)",
+     "source": "https://commons.wikimedia.org/wiki/File:Container_Ship_Zim_Virginia_(4423755964).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796982999/bizhakesef/banque/zim-2.jpg",
+     "credit": "Photo : Ryan Sitzman from Seattle / Wikimedia Commons, CC BY-SA 2.0",
+     "label": "ZIM Djibouti (ship, 2009) 001",
+     "source": "https://commons.wikimedia.org/wiki/File:ZIM_Djibouti_(ship,_2009)_001.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983001/bizhakesef/banque/zim-3.jpg",
+     "credit": "Photo : Paul Harrison / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Container Vessel Zim Haifa 6034",
+     "source": "https://commons.wikimedia.org/wiki/File:Container_Vessel_Zim_Haifa_6034.jpg"
+    }
+   ]
+  },
+  "nvidia": {
+   "noms": [
+    "Nvidia",
+    "Mellanox"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983004/bizhakesef/banque/nvidia-1.jpg",
+     "credit": "Photo : Anderseidesvik / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Jensen Huang Stanford 2026-04-30 010 (cropped)",
+     "source": "https://commons.wikimedia.org/wiki/File:Jensen_Huang_Stanford_2026-04-30_010_(cropped).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983008/bizhakesef/banque/nvidia-2.jpg",
+     "credit": "Photo : Amir Shtanger / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Nvidia Ra'anana office",
+     "source": "https://commons.wikimedia.org/wiki/File:Nvidia_Ra%27anana_office.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983011/bizhakesef/banque/nvidia-3.jpg",
+     "credit": "Photo : Binary Koala / Wikimedia Commons, CC BY-SA 2.0",
+     "label": "NVIDIA GPU reflow",
+     "source": "https://commons.wikimedia.org/wiki/File:NVIDIA_GPU_reflow.jpg"
+    }
+   ]
+  },
+  "intel": {
+   "noms": [
+    "Intel"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983013/bizhakesef/banque/intel-1.jpg",
+     "credit": "Photo : Thomas Nguyen / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Intel A80486-25",
+     "source": "https://commons.wikimedia.org/wiki/File:Intel_A80486-25.jpg"
+    }
+   ]
+  },
+  "strauss": {
+   "noms": [
+    "Strauss",
+    "Ofra Strauss",
+    "Elite"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983015/bizhakesef/banque/strauss-1.jpg",
+     "credit": "Photo : Strauss Group / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Ofra Strauss",
+     "source": "https://commons.wikimedia.org/wiki/File:Ofra_Strauss.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983017/bizhakesef/banque/strauss-2.jpg",
+     "credit": "Photo : Nizzan Cohen / Wikimedia Commons, CC BY 4.0",
+     "label": "Strauss-Elite chocolates 02",
+     "source": "https://commons.wikimedia.org/wiki/File:Strauss-Elite_chocolates_02.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983020/bizhakesef/banque/strauss-3.jpg",
+     "credit": "Photo : דוד שי / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Turkish coffee by Strauss Group during Israel–Hamas war",
+     "source": "https://commons.wikimedia.org/wiki/File:Turkish_coffee_by_Strauss_Group_during_Israel%E2%80%93Hamas_war.jpg"
+    }
+   ]
+  },
+  "bezeq": {
+   "noms": [
+    "Bezeq",
+    "Bézeq"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983022/bizhakesef/banque/bezeq-1.jpg",
+     "credit": "Photo : Arofir / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Bezeq D-Link VDSL Doual Band router",
+     "source": "https://commons.wikimedia.org/wiki/File:Bezeq_D-Link_VDSL_Doual_Band_router.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983025/bizhakesef/banque/bezeq-2.jpg",
+     "credit": "Photo : דוד שי / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Bezeq - Or Yehuda telephone exchange",
+     "source": "https://commons.wikimedia.org/wiki/File:Bezeq_-_Or_Yehuda_telephone_exchange.JPG"
+    }
+   ]
+  },
+  "pelephone": {
+   "noms": [
+    "Pelephone"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983028/bizhakesef/banque/pelephone-1.jpg",
+     "credit": "Photo : חיים וידל / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "סניף פלאפון. חיים וידל",
+     "source": "https://commons.wikimedia.org/wiki/File:%D7%A1%D7%A0%D7%99%D7%A3_%D7%A4%D7%9C%D7%90%D7%A4%D7%95%D7%9F._%D7%97%D7%99%D7%99%D7%9D_%D7%95%D7%99%D7%93%D7%9C.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983033/bizhakesef/banque/pelephone-2.jpg",
+     "credit": "Photo : חיים וידל / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "סניף פלאפון",
+     "source": "https://commons.wikimedia.org/wiki/File:%D7%A1%D7%A0%D7%99%D7%A3_%D7%A4%D7%9C%D7%90%D7%A4%D7%95%D7%9F.jpg"
+    }
+   ]
+  },
+  "check-point": {
+   "noms": [
+    "Check Point",
+    "Gil Shwed"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983035/bizhakesef/banque/check-point-1.jpg",
+     "credit": "Photo : Avi1111 dr. avishai teicher / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Check Point-Tel Aviv",
+     "source": "https://commons.wikimedia.org/wiki/File:Check_Point-Tel_Aviv.jpg"
+    }
+   ]
+  },
+  "wiz": {
+   "noms": [
+    "Wiz",
+    "Assaf Rappaport"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983037/bizhakesef/banque/wiz-1.jpg",
+     "credit": "Photo : TechCrunch / Wikimedia Commons, CC BY 2.0",
+     "label": "Assaf Rappaport - TechCrunch Disrupt 2024 (cropped)",
+     "source": "https://commons.wikimedia.org/wiki/File:Assaf_Rappaport_-_TechCrunch_Disrupt_2024_(cropped).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983039/bizhakesef/banque/wiz-2.jpg",
+     "credit": "Photo : Web Summit / Wikimedia Commons, CC BY 2.0",
+     "label": "2021 - Centre Stage HM1 7792 (51649925904)",
+     "source": "https://commons.wikimedia.org/wiki/File:2021_-_Centre_Stage_HM1_7792_(51649925904).jpg"
+    }
+   ]
+  },
+  "mobileye": {
+   "noms": [
+    "Mobileye",
+    "Amnon Shashua"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983041/bizhakesef/banque/mobileye-1.jpg",
+     "credit": "Photo : Arielinson / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Amnon Shashua",
+     "source": "https://commons.wikimedia.org/wiki/File:Amnon_Shashua.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983045/bizhakesef/banque/mobileye-2.jpg",
+     "credit": "Photo : Matti Blume / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Mobileye Zeekr 001, IAA Summit 2023, Munich (P1120233-RR)",
+     "source": "https://commons.wikimedia.org/wiki/File:Mobileye_Zeekr_001,_IAA_Summit_2023,_Munich_(P1120233-RR).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983047/bizhakesef/banque/mobileye-3.jpg",
+     "credit": "Photo : Ranbar / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "MobileyeScreen",
+     "source": "https://commons.wikimedia.org/wiki/File:MobileyeScreen.jpg"
+    }
+   ]
+  },
+  "mcdonalds-israel": {
+   "noms": [
+    "McDonald's",
+    "McDonalds"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983050/bizhakesef/banque/mcdonalds-israel-1.jpg",
+     "credit": "Photo : Otto Magnus / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Kosher McDonald's restaurant in Ramat-Gan",
+     "source": "https://commons.wikimedia.org/wiki/File:Kosher_McDonald%27s_restaurant_in_Ramat-Gan.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983054/bizhakesef/banque/mcdonalds-israel-2.jpg",
+     "credit": "Photo : Chenspec / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Judaism in Neve Rabin Or Yehuda, April 2024 14",
+     "source": "https://commons.wikimedia.org/wiki/File:Judaism_in_Neve_Rabin_Or_Yehuda,_April_2024_14.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983058/bizhakesef/banque/mcdonalds-israel-3.jpg",
+     "credit": "Photo : Geogast / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Kosher McDonald's, Abasto Shopping, Buenos Aires",
+     "source": "https://commons.wikimedia.org/wiki/File:Kosher_McDonald%27s,_Abasto_Shopping,_Buenos_Aires.jpg"
+    }
+   ]
+  },
+  "icl": {
+   "noms": [
+    "ICL",
+    "Dead Sea Works",
+    "ICL Group"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983060/bizhakesef/banque/icl-1.jpg",
+     "credit": "Photo : Tiia Monto / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Dead Sea Works 3",
+     "source": "https://commons.wikimedia.org/wiki/File:Dead_Sea_Works_3.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983062/bizhakesef/banque/icl-2.jpg",
+     "credit": "Photo : Tiia Monto / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Dead Sea Works 2",
+     "source": "https://commons.wikimedia.org/wiki/File:Dead_Sea_Works_2.jpg"
+    }
+   ]
+  },
+  "delek": {
+   "noms": [
+    "Leviathan",
+    "Léviathan",
+    "Tamar",
+    "NewMed",
+    "Delek Drilling",
+    "gisement de gaz"
+   ],
+   "type": "entreprise",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983065/bizhakesef/banque/delek-1.jpg",
+     "credit": "Photo : BoH / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Tamar jacket launch 1",
+     "source": "https://commons.wikimedia.org/wiki/File:Tamar_jacket_launch_1.JPG"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983067/bizhakesef/banque/delek-2.jpg",
+     "credit": "Photo : BoH / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Tamar jacket launch 2",
+     "source": "https://commons.wikimedia.org/wiki/File:Tamar_jacket_launch_2.JPG"
+    }
+   ]
+  },
+  "tase": {
+   "noms": [
+    "Bourse de Tel-Aviv",
+    "Tel Aviv Stock Exchange",
+    "TA-35",
+    "TASE"
+   ],
+   "type": "institution",
+   "mots": [],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983070/bizhakesef/banque/tase-1.jpg",
+     "credit": "Photo : Yaniv Morozovsky / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Tel Aviv Stock Exchange - New Building Lobby 2",
+     "source": "https://commons.wikimedia.org/wiki/File:Tel_Aviv_Stock_Exchange_-_New_Building_Lobby_2.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983072/bizhakesef/banque/tase-2.jpg",
+     "credit": "Photo : דוד שי / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "TASE 2019",
+     "source": "https://commons.wikimedia.org/wiki/File:TASE_2019.jpg"
+    }
+   ]
+  },
+  "knesset": {
+   "noms": [
+    "Knesset"
+   ],
+   "type": "institution",
+   "mots": [
+    "knesset",
+    "budget de l'état",
+    "budget 2027",
+    "loi de finances",
+    "vote du budget"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983074/bizhakesef/banque/knesset-1.jpg",
+     "credit": "Photo : U.S. Embassy Tel Aviv / Wikimedia Commons, CC BY 2.0",
+     "label": "VP Pence visits the Knesset VP Pence visits the Knesset (39810052212)",
+     "source": "https://commons.wikimedia.org/wiki/File:VP_Pence_visits_the_Knesset_VP_Pence_visits_the_Knesset_(39810052212).jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983077/bizhakesef/banque/knesset-2.jpg",
+     "credit": "Photo : he:משתמש:בית השלום / Wikimedia Commons, Attribution",
+     "label": "Knesset Hall",
+     "source": "https://commons.wikimedia.org/wiki/File:Knesset_Hall.JPG"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983079/bizhakesef/banque/knesset-3.jpg",
+     "credit": "Photo : Clema12 / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Knesset front side - 2022",
+     "source": "https://commons.wikimedia.org/wiki/File:Knesset_front_side_-_2022.jpg"
+    }
+   ]
+  },
+  "theme-shekel": {
+   "noms": [
+    "shekel"
+   ],
+   "type": "theme",
+   "mots": [
+    "shekel",
+    "dollar",
+    "devise",
+    "taux de change"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983087/bizhakesef/banque/theme-shekel-1.jpg",
+     "credit": "Photo : Bank of Israel / Wikimedia Commons, Use permitted by the BOI, Currency Department",
+     "label": "200 New Sheqalim2015 Obverse & Reverse",
+     "source": "https://commons.wikimedia.org/wiki/File:200_New_Sheqalim2015_Obverse_%26_Reverse.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983089/bizhakesef/banque/theme-shekel-2.jpg",
+     "credit": "Photo : Soap / Wikimedia Commons, Public domain",
+     "label": "10-shekel coin standing on edge",
+     "source": "https://commons.wikimedia.org/wiki/File:10-shekel_coin_standing_on_edge.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983091/bizhakesef/banque/theme-shekel-3.jpg",
+     "credit": "Photo : Ortmozkin2 / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Israeli 2 New-Shekel coins",
+     "source": "https://commons.wikimedia.org/wiki/File:Israeli_2_New-Shekel_coins.jpg"
+    }
+   ]
+  },
+  "theme-immobilier": {
+   "noms": [
+    "immobilier"
+   ],
+   "type": "theme",
+   "mots": [
+    "immobilier",
+    "logement",
+    "loyer",
+    "promoteur",
+    "construction",
+    "appartement"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983093/bizhakesef/banque/theme-immobilier-1.jpg",
+     "credit": "Photo : Ynhockey / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Wholesale Market Towers 01",
+     "source": "https://commons.wikimedia.org/wiki/File:Wholesale_Market_Towers_01.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983096/bizhakesef/banque/theme-immobilier-2.jpg",
+     "credit": "Photo : Ynhockey / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Kikar HaMedina Towers 01",
+     "source": "https://commons.wikimedia.org/wiki/File:Kikar_HaMedina_Towers_01.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983099/bizhakesef/banque/theme-immobilier-3.jpg",
+     "credit": "Photo : שלמה רודד / Wikimedia Commons, CC BY 2.5",
+     "label": "108057 the city of sderot-new construction PikiWiki Israel",
+     "source": "https://commons.wikimedia.org/wiki/File:108057_the_city_of_sderot-new_construction_PikiWiki_Israel.jpg"
+    }
+   ]
+  },
+  "theme-supermarche": {
+   "noms": [
+    "prix"
+   ],
+   "type": "theme",
+   "mots": [
+    "inflation",
+    "prix",
+    "consommation",
+    "supermarché",
+    "panier",
+    "vie chère"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983104/bizhakesef/banque/theme-supermarche-1.jpg",
+     "credit": "Photo : Chenspec / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Carrefour supermarket in Tel Aviv, April 2024 01",
+     "source": "https://commons.wikimedia.org/wiki/File:Carrefour_supermarket_in_Tel_Aviv,_April_2024_01.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983106/bizhakesef/banque/theme-supermarche-2.jpg",
+     "credit": "Photo : -jkb- / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Mahane Yehuda Market sales 2",
+     "source": "https://commons.wikimedia.org/wiki/File:Mahane_Yehuda_Market_sales_2.JPG"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983109/bizhakesef/banque/theme-supermarche-3.jpg",
+     "credit": "Photo : Rakoon / Wikimedia Commons, CC0",
+     "label": "20180319-141222-supermarket-2018",
+     "source": "https://commons.wikimedia.org/wiki/File:20180319-141222-supermarket-2018.jpg"
+    }
+   ]
+  },
+  "theme-carburant": {
+   "noms": [
+    "carburant"
+   ],
+   "type": "theme",
+   "mots": [
+    "carburant",
+    "essence",
+    "gazole",
+    "station-service"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983113/bizhakesef/banque/theme-carburant-1.jpg",
+     "credit": "Photo : Chenspec / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Paz Ziv On petrol station - Tel Aviv-Yafo 2024 10",
+     "source": "https://commons.wikimedia.org/wiki/File:Paz_Ziv_On_petrol_station_-_Tel_Aviv-Yafo_2024_10.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983118/bizhakesef/banque/theme-carburant-2.jpg",
+     "credit": "Photo : Chenspec / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Paz Ziv On petrol station - Tel Aviv-Yafo 2024 12",
+     "source": "https://commons.wikimedia.org/wiki/File:Paz_Ziv_On_petrol_station_-_Tel_Aviv-Yafo_2024_12.jpg"
+    }
+   ]
+  },
+  "theme-aerien": {
+   "noms": [
+    "aérien"
+   ],
+   "type": "theme",
+   "mots": [
+    "aéroport",
+    "ben gourion",
+    "vols",
+    "billets d'avion",
+    "compagnie aérienne"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983120/bizhakesef/banque/theme-aerien-1.jpg",
+     "credit": "Photo : Michaelg2588 / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Ben Gurion Airport",
+     "source": "https://commons.wikimedia.org/wiki/File:Ben_Gurion_Airport.JPG"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983124/bizhakesef/banque/theme-aerien-2.jpg",
+     "credit": "Photo : Yair-haklai / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Ben Gurion International Airport terminal 3 \"Boulevard\"",
+     "source": "https://commons.wikimedia.org/wiki/File:Ben_Gurion_International_Airport_terminal_3_%22Boulevard%22.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983126/bizhakesef/banque/theme-aerien-3.jpg",
+     "credit": "Photo : Ralf Roletschek / Wikimedia Commons, GFDL 1.2",
+     "label": "16-03-30-Ben Gurion International Airport-RalfR-DSCF7536",
+     "source": "https://commons.wikimedia.org/wiki/File:16-03-30-Ben_Gurion_International_Airport-RalfR-DSCF7536.jpg"
+    }
+   ]
+  },
+  "theme-port": {
+   "noms": [
+    "port"
+   ],
+   "type": "theme",
+   "mots": [
+    "port",
+    "ashdod",
+    "haïfa",
+    "conteneurs"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983131/bizhakesef/banque/theme-port-1.jpg",
+     "credit": "Photo : Israel Defense Forces / Wikimedia Commons, CC BY-SA 2.0",
+     "label": "Flickr - Israel Defense Forces - Unloading the Weaponry",
+     "source": "https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_Unloading_the_Weaponry.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983133/bizhakesef/banque/theme-port-2.jpg",
+     "credit": "Photo : Israel Defense Forces / Wikimedia Commons, CC BY-SA 2.0",
+     "label": "Flickr - Israel Defense Forces - Port of Ashdod",
+     "source": "https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_Port_of_Ashdod.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983135/bizhakesef/banque/theme-port-3.jpg",
+     "credit": "Photo : אור17  at he.wikipedia / Wikimedia Commons, Public domain",
+     "label": "Containers in Port of Haifa",
+     "source": "https://commons.wikimedia.org/wiki/File:Containers_in_Port_of_Haifa.jpg"
+    }
+   ]
+  },
+  "theme-electricite": {
+   "noms": [
+    "électricité"
+   ],
+   "type": "theme",
+   "mots": [
+    "électricité",
+    "réseau électrique",
+    "centrale",
+    "énergie"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983137/bizhakesef/banque/theme-electricite-1.jpg",
+     "credit": "Photo : ekeidar / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "\"Orot Rabin\" Power Station תחנת הכח \"אורות רבין\" בחדרה - panoramio",
+     "source": "https://commons.wikimedia.org/wiki/File:%22Orot_Rabin%22_Power_Station_%D7%AA%D7%97%D7%A0%D7%AA_%D7%94%D7%9B%D7%97_%22%D7%90%D7%95%D7%A8%D7%95%D7%AA_%D7%A8%D7%91%D7%99%D7%9F%22_%D7%91%D7%97%D7%93%D7%A8%D7%94_-_panoramio.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983140/bizhakesef/banque/theme-electricite-2.jpg",
+     "credit": "Photo : Shabatashtiot / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Orot rabin power station 01",
+     "source": "https://commons.wikimedia.org/wiki/File:Orot_rabin_power_station_01.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983143/bizhakesef/banque/theme-electricite-3.jpg",
+     "credit": "Photo : Mussi Katz / Wikimedia Commons, CC0",
+     "label": "Ashalim Power Station",
+     "source": "https://commons.wikimedia.org/wiki/File:Ashalim_Power_Station.jpg"
+    }
+   ]
+  },
+  "theme-hightech": {
+   "noms": [
+    "high-tech"
+   ],
+   "type": "theme",
+   "mots": [
+    "high-tech",
+    "startup",
+    "start-up",
+    "tech",
+    "licenciements",
+    "levée de fonds"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983146/bizhakesef/banque/theme-hightech-1.jpg",
+     "credit": "Photo : Maor X / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Azrieli Sarona Tower, almost finished - December 2016",
+     "source": "https://commons.wikimedia.org/wiki/File:Azrieli_Sarona_Tower,_almost_finished_-_December_2016.jpg"
+    },
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983148/bizhakesef/banque/theme-hightech-2.jpg",
+     "credit": "Photo : (אלכסיי בוגוסלבסקי) Alexey Bogoslavsky / Wikimedia Commons, CC BY-SA 4.0",
+     "label": "Azrieli Towers and sarona tower july 2019",
+     "source": "https://commons.wikimedia.org/wiki/File:Azrieli_Towers_and_sarona_tower_july_2019.jpg"
+    }
+   ]
+  },
+  "theme-salaires": {
+   "noms": [
+    "salaires"
+   ],
+   "type": "theme",
+   "mots": [
+    "salaire",
+    "impôt",
+    "taxe",
+    "fiscal",
+    "retraite",
+    "emploi"
+   ],
+   "images": [
+    {
+     "url": "https://res.cloudinary.com/c81mulp4/image/upload/v1796983152/bizhakesef/banque/theme-salaires-1.jpg",
+     "credit": "Photo : Paul Jacobson / Wikimedia Commons, CC BY-SA 3.0",
+     "label": "Waiting For The Train One Evening (166534281).",
+     "source": "https://commons.wikimedia.org/wiki/File:Waiting_For_The_Train_One_Evening_(166534281).jpeg"
+    }
+   ]
+  }
+ }
+}

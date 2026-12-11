@@ -1,0 +1,36 @@
+name: Ce qui change pour vous Bizhakesef
+
+# Le jeudi vers 10 h 45 (heure d'Israël) : carrousel des changements concrets de la semaine, à partir des posts publiés
+# que le relais Cloudflare passe dans client_payload. Approuvé sur Telegram, il part jeudi à 21 h 15.
+# « quotidien_apercu » : maquette sur Telegram, sans ligne dans le Sheet ni publication.
+on:
+  repository_dispatch:
+    types: [quotidien, quotidien_apercu]
+
+jobs:
+  quotidien:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      MAKE_HOOK_URL: ${{ secrets.MAKE_HOOK_URL }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      PW_CHANNEL: chrome
+      JOB: ${{ toJson(github.event.client_payload) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer Playwright (Chrome est déjà présent sur la machine)
+        run: pip install -q playwright
+      - name: Rédiger et rendre le carrousel
+        env:
+          TYPE: ${{ github.event.action }}
+        run: if [ "$TYPE" = "quotidien_apercu" ]; then python quotidien.py --apercu; else python quotidien.py; fi
+      - name: Signaler un échec
+        if: failure()
+        run: |
+          python -c "import photo_choice as PC; PC.send_text('❌ « Ce qui change pour vous » : la préparation a échoué (GitHub Actions, run ${{ github.run_id }}). L actualité garde le créneau de jeudi 21 h 15.')"

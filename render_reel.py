@@ -1184,7 +1184,7 @@ def _film_chunk(args):
     return out_part
 
 
-AB_DEBUT = "2026-12-17"  # test A/B de la couverture : A = photo en haut et bande blanche, B = photo plein écran et texte blanc
+AB_DEBUT = "9999-12-31"  # test A/B de la couverture ANNULÉ le 14/12/2026 : la version B (photo plein écran, voile sombre, texte blanc) est refusée, ne jamais la publier
 
 
 def _ab_actif():

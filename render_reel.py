@@ -1184,12 +1184,30 @@ def _film_chunk(args):
     return out_part
 
 
-def frames_to_video(scenes, photo, cuts, total, out_video, serie="actu"):
+AB_DEBUT = "2026-12-17"  # test A/B de la couverture : A = photo en haut et bande blanche, B = photo plein écran et texte blanc
+
+
+def _ab_actif():
+    from datetime import datetime, timezone, timedelta
+    return datetime.now(timezone(timedelta(hours=2))).strftime("%Y-%m-%d") >= AB_DEBUT
+
+
+def layout_ab(rid):
+    """Version de couverture tirée au sort une fois pour toutes d'après l'identifiant du post (moitié A, moitié B)."""
+    from datetime import datetime, timezone, timedelta
+    if os.environ.get("REEL_LAYOUT") in ("A", "B"):  # maquettes
+        return os.environ["REEL_LAYOUT"]
+    if not rid or datetime.now(timezone(timedelta(hours=2))).strftime("%Y-%m-%d") < AB_DEBUT:
+        return "A"
+    return "B" if int(hashlib.md5(str(rid).encode()).hexdigest(), 16) % 2 else "A"
+
+
+def frames_to_video(scenes, photo, cuts, total, out_video, serie="actu", layout="A"):
     """Filme reel.html image par image (rendu déterministe : render(t) fixe l'état exact de chaque image).
     Les images sont réparties entre plusieurs navigateurs en parallèle, puis les morceaux sont recollés."""
     from concurrent.futures import ProcessPoolExecutor
     html = Path(__file__).with_name("reel.html").read_text(encoding="utf-8")
-    data = {"scenes": scenes, "photo": photo, "cuts": cuts, "total": total, "serie": serie}
+    data = {"scenes": scenes, "photo": photo, "cuts": cuts, "total": total, "serie": serie, "layout": layout}
     page_file = Path(out_video).with_suffix(".html")
     page_file.write_text(html.replace("/*DATA*/null/*END*/", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
     nframes = int(total * FPS)
@@ -1378,7 +1396,14 @@ def render(job, out):
     serie = "portrait" if info else "savoir" if job.get("caption", "").lstrip().lower().startswith("le saviez-vous") else "actu"
     if serie != "actu":  # habillage et sur-titre de la série, reconnaissables dès la première image
         scenes[0]["kicker"] = "PORTRAIT" if serie == "portrait" else "LE SAVIEZ-VOUS ?"
-    frames_to_video(scenes, photo, cuts, total, video, serie)
+    layout = layout_ab(job.get("id")) if serie == "actu" and photo and not photo.get("logo") else "A"
+    plan["layout"] = layout
+    if job.get("id") and (layout == "B" or layout_ab(job.get("id")) != "A" or _ab_actif()) and os.environ.get("CLOUDINARY_API_KEY"):
+        try:  # noté dans le plan sauvegardé : le rapport des accroches compare A et B
+            PC.save_plan(job["id"], {**(PC.load_plan(job["id"]) or {}), "layout": layout})
+        except Exception as e:
+            print("layout non enregistré :", e, file=sys.stderr)
+    frames_to_video(scenes, photo, cuts, total, video, serie, layout)
     step("animation filmée")
 
     # Son : voix + fond musical qui s'efface sous la voix + whoosh à chaque transition

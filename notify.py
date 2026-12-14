@@ -54,11 +54,19 @@ def tell_make(text):
     print(post_json(hook, update))
 
 
+def est_variante():  # version à suspense (trial reel) : vidéo à part, sans toucher au Sheet ni à la file
+    try:
+        return bool(json.load(open("job.json", encoding="utf-8")).get("variante"))
+    except Exception:
+        return False
+
+
 if __name__ == "__main__":
     job_id = sys.argv[1]
+    trial = est_variante()
     if sys.argv[2] == "--error":
-        tell_make(f"REELERR|{job_id}|{sys.argv[3][:300]}")
+        tell_make(f"{'TRIALERR' if trial else 'REELERR'}|{job_id}|{sys.argv[3][:300]}")
     else:
-        url = upload_video(sys.argv[2], f"reel-{job_id}")
+        url = upload_video(sys.argv[2], f"reel-{job_id}" + ("-trial" if trial else ""))
         print("vidéo :", url)
-        tell_make(f"REEL|{job_id}|{url}")
+        tell_make(f"{'TRIAL' if trial else 'REEL'}|{job_id}|{url}")

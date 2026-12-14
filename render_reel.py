@@ -93,26 +93,31 @@ def gemini(model, body):
         return json.load(r)
 
 
-def mistral(body):
-    """Dernier recours hors Google : la requête Gemini est traduite pour Mistral, et la réponse remise au format Gemini."""
-    content = []
-    for p in body["contents"][0]["parts"]:
-        if "text" in p:
-            content.append({"type": "text", "text": p["text"]})
-        elif "inlineData" in p:
-            content.append({"type": "image_url", "image_url": f"data:{p['inlineData']['mimeType']};base64,{p['inlineData']['data']}"})
+def relais_ia(body):
+    """Dernier recours hors Google (texte seulement) : la requête Gemini est traduite au format OpenAI et envoyée au relais
+    Cloudflare (/ia, gpt-oss-120b gratuit ; Mistral et Cerebras sont devenus payants le 11/12/2026), puis la réponse est
+    remise au format Gemini."""
+    textes = [p["text"] for p in body["contents"][0]["parts"] if "text" in p]
+    if any("inlineData" in p for p in body["contents"][0]["parts"]):
+        raise RuntimeError("relais IA : images non prises en charge")
     gc = body.get("generationConfig", {})
-    req = {"model": "mistral-medium-latest", "temperature": 0.3, "messages": [{"role": "user", "content": content}]}
+    msgs = [{"role": "user", "content": "\n\n".join(textes)}]
+    si = body.get("systemInstruction", {}).get("parts", [])
+    if si:
+        msgs.insert(0, {"role": "system", "content": "\n".join(p.get("text", "") for p in si)})
+    req = {"temperature": 0.3, "messages": msgs}
     if gc.get("responseJsonSchema"):
-        req["response_format"] = {"type": "json_object"}
-        content.append({"type": "text", "text": "Réponds uniquement par un objet JSON conforme à ce schéma JSON :\n"
-                        + json.dumps(gc["responseJsonSchema"], ensure_ascii=False)})
-    r = urllib.request.Request("https://api.mistral.ai/v1/chat/completions", data=json.dumps(req).encode(),
-                               headers={"Authorization": "Bearer " + os.environ["MISTRAL_API_KEY"].strip(),
-                                        "Content-Type": "application/json"})
+        req["response_format"] = {"type": "json_schema", "json_schema": {"name": "reponse", "schema": gc["responseJsonSchema"]}}
+    hook = os.environ["MAKE_HOOK_URL"]
+    r = urllib.request.Request(WORKER_IA, data=json.dumps(req).encode(),
+                               headers={"Content-Type": "application/json", "User-Agent": "Bizhakesef-GitHub",
+                                        "X-Relais": hashlib.sha256(hook.encode()).hexdigest()})
     with urllib.request.urlopen(r, timeout=180) as resp:
         txt = json.load(resp)["choices"][0]["message"]["content"]
     return {"candidates": [{"content": {"parts": [{"text": txt}]}}]}
+
+
+WORKER_IA = "https://bizhakesef-bot.levymikael.workers.dev/ia"
 
 
 def first_ok(models, body):
@@ -124,11 +129,11 @@ def first_ok(models, body):
                 return gemini(m, body)
             except Exception as e:  # 503 / 429 fréquents sur l'offre gratuite : on alterne et on patiente
                 last = e
-        # Texte (pas la voix) : Mistral prend le relais si Gemini est saturé
+        # Texte (pas la voix) : le relais Cloudflare prend la suite si Gemini est saturé
         is_text = "AUDIO" not in body.get("generationConfig", {}).get("responseModalities", [])
-        if is_text and os.environ.get("MISTRAL_API_KEY"):
+        if is_text and os.environ.get("MAKE_HOOK_URL"):
             try:
-                return mistral(body)
+                return relais_ia(body)
             except Exception as e:
                 last = e
         time.sleep(5 * (attempt + 1))

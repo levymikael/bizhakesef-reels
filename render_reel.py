@@ -1260,7 +1260,10 @@ def render(job, out):
     import photo_choice as PC
     saved = PC.load_plan(job["id"]) if job.get("id") and not job.get("plan") else None
     retouche = bool(job.get("titre_couv") or job.get("photo_perso"))  # retouche demandée sur Telegram
-    if (job.get("photo") is not None or job.get("autres") or retouche) and saved:  # le plan déjà établi est repris tel quel
+    # Variante à suspense (trial reel) : même plan et même photo que le reel validé, scènes réécrites ; rien n'est
+    # enregistré dans le plan, la vidéo part à part (reel-<id>-trial) et ne touche ni au Sheet ni à la file
+    variante = job.get("variante") if saved else None
+    if (job.get("photo") is not None or job.get("autres") or retouche or variante) and saved:  # le plan déjà établi est repris tel quel
         plan = {k: v for k, v in saved.items() if k in ("entite", "scenes", "retire")}
     else:
         actu = not info and not job.get("caption", "").lstrip().lower().startswith("le saviez-vous")
@@ -1285,6 +1288,14 @@ def render(job, out):
         PC.save_plan(job["id"], base)
         saved = base
         job.pop("mode", None)
+    if variante:
+        import copy
+        plan = copy.deepcopy(plan)
+        for s_, o in zip(plan["scenes"], variante.get("scenes") or []):
+            if o:
+                s_.update(o)
+        job.pop("mode", None)
+        saved = {k: v for k, v in saved.items() if k != "montage"}
     en_cours = bool((saved or {}).get("montage"))
     if en_cours and (job.get("photo") is not None or job.get("autres")):  # montage : choix image par image
         r = etape_montage(job, saved, PC)
@@ -1386,6 +1397,8 @@ def render(job, out):
     with ThreadPoolExecutor(max_workers=2) as ex:
         f_photo, f_voice = ex.submit(photos), ex.submit(voix)
         photo, voice = f_photo.result(), f_voice.result()
+    if variante and variante.get("sans_nom") and photo:  # parcours : le nom n'apparaît qu'à la révélation
+        photo["nom"] = ""
     (tmp / "plan.json").write_text(json.dumps({**plan, "verification_photos": PHOTO_LOG}, ensure_ascii=False, indent=1,
                                               default=lambda o: None), encoding="utf-8")
     dur_voice = wav_duration(voice)

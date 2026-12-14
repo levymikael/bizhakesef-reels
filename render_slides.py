@@ -112,7 +112,13 @@ def photo_telegram(file_id, public_id):
     f = Path(f"tg-{public_id}.jpg")
     try:
         from PIL import Image
-        Image.open(io.BytesIO(data)).convert("RGB").save(f, "JPEG", quality=92)
+        im = Image.open(io.BytesIO(data))
+        if im.mode in ("RGBA", "LA", "P", "PA") or "transparency" in im.info:  # PNG transparent : fond blanc (sinon noir, 14/12)
+            im = im.convert("RGBA")
+            fond = Image.new("RGBA", im.size, "white")
+            fond.alpha_composite(im)
+            im = fond
+        im.convert("RGB").save(f, "JPEG", quality=92)
     except ImportError:
         f.write_bytes(data)
     return upload_image(f, public_id)

@@ -1,0 +1,28 @@
+name: Trial reel Bizhakesef
+
+# Bouton « 🧪 Publier en trial reel » sur Telegram (relais Cloudflare) : la version à suspense d'un reel part en
+# trial reel, montrée seulement à des non-abonnés (test des accroches, décembre 2026).
+on:
+  repository_dispatch:
+    types: [trial_reel]
+
+concurrency:
+  group: trial-${{ github.event.client_payload.id }}
+  cancel-in-progress: false
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      JOB: ${{ toJSON(github.event.client_payload) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publier le trial reel
+        run: python trial.py

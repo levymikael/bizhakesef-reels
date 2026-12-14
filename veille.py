@@ -146,6 +146,9 @@ def main():
                      "Envoie-moi directement un lien d'article.")
         sys.exit(1)
     sujets = [s for s in sujets if s["url"].strip().startswith("http") and len(s["url"].strip()) < 600]
+    # un même article proposé deux fois sous des titres différents (Bit, 11/12) : on ne garde que la 1re proposition
+    vus = set()
+    sujets = [s for s in sujets if not (s["url"].strip().split("#")[0].rstrip("/") in vus or vus.add(s["url"].strip().split("#")[0].rstrip("/")))]
     PC.send_text(f"🗞️ Veille du {now:%d/%m/%Y} : {len(sujets)} sujets proposés.\n"
                  "Touche « Créer le carrousel » sous ceux que tu veux traiter.")
     from concurrent.futures import ThreadPoolExecutor

@@ -48,9 +48,9 @@ Règles :
 - Uniquement les faits des posts : aucun chiffre, nom ou date ajouté de mémoire. Un rachat seulement envisagé ou en négociation se dit comme tel (« visée par », « en négociation », « jusqu'à »), jamais comme conclu. Un montant « jusqu'à » ou estimé garde cette nuance.
 - `montant` : l'argent réellement en jeu, recopié tel quel du post, à la française (400 M$, 1,2 Md$, 34 M$) : le prix du rachat, ou le montant levé. JAMAIS une valorisation (une société « valorisée 1 Md$ » qui lève 100 M$ : le montant est 100 M$, la valorisation va dans `texte`). Le chiffre seul, sans mot : pour une fourchette ou un montant « jusqu'à », le haut de la fourchette (« 400 M$ ») et `jusqua` à true ; sinon `jusqua` à false. `montant_oral` : ce montant tel qu'il se prononce, nuance comprise (« jusqu'à cent trente millions de dollars »). `montant_m_usd` : le même montant en millions de dollars, pour le classement (convertis approximativement les shekels et euros si besoin).
 - `nature` : RACHAT ou LEVÉE (levée de fonds).
-- `titre` (45 caractères maximum, avec un verbe) : l'acheteur ou l'investisseur d'abord s'il est connu en France (« CrowdStrike s'offre Novee »), sinon ce que fait la société avant son nom (« Une pépite du quantique lève 34 M$ »).
+- `titre` (45 caractères maximum, avec un verbe, montants en chiffres comme dans `montant`, jamais en lettres) : l'acheteur ou l'investisseur d'abord s'il est connu en France (« CrowdStrike s'offre Novee »), sinon ce que fait la société avant son nom (« Une pépite du quantique lève 34 M$ »).
 - `texte` (70 caractères maximum) : ce que fait la société, concrètement (« cybersécurité des identités pour les entreprises »).
-- `phrase` (voix off, 8 à 14 mots) : le deal, nombres écrits en toutes lettres comme ils se prononcent (« quatre cents millions de dollars »).
+- `phrase` (voix off, 8 à 14 mots) : le deal, avec `montant_oral` repris mot pour mot (nuance « jusqu'à » ou « en négociation » comprise), nombres en toutes lettres comme ils se prononcent.
 - `wikipedia` : titre exact de la page Wikipédia anglaise de l'acheteur s'il est connu (pour son logo), sinon "".
 - `legende` : une phrase de 200 caractères maximum pour la légende Instagram. `verification` : « <montant> ← <extrait exact du post> ».
 Pas d'emoji.
@@ -86,16 +86,21 @@ def rediger(posts):
     return out
 
 
+def insec(t):  # espace insécable avant l'unité : « 400 M$ » ne se coupe jamais en fin de ligne
+    import re
+    return re.sub(r"(\d) (M\$|Md\$|M₪|Md₪|M€|Md€|%)", "\\1\u00a0\\2", t)
+
+
 def plan_reel(out):
     n = len(out["deals"])
     vide = {"nom": "", "wikipedia": "", "type": "aucune", "recherche_photo": "", "theme_photo": "", "illustration": "",
             "site": "", "vedette": "", "vedette_he": ""}
     scene = lambda **k: {"phrase": "", "kicker": "", "titre": "", "texte": "", "chiffre": "", "avant": "", "tendance": "neutre",
                          "garder": "", "entite_wikipedia": "", "emoji": "", **k}
-    scenes = [scene(kicker=KICKER, titre=out["titre_couverture"][:50], chiffre=out["chiffre_couverture"][:12],
+    scenes = [scene(kicker=KICKER, titre=insec(out["titre_couverture"][:50]), chiffre=out["chiffre_couverture"][:12],
                     phrase=out["phrase_couverture"])]
     for k, x in enumerate(out["deals"]):  # du plus petit au plus gros : le plus gros deal clôt le compte à rebours
-        scenes.append(scene(kicker=f"{n - k}/{n} · {x['nature']}", chiffre=x["montant"][:12], titre=x["titre"][:50],
+        scenes.append(scene(kicker=f"{n - k}/{n} · {x['nature']}", chiffre=x["montant"][:12], titre=insec(x["titre"][:50]),
                             texte=x["texte"][:80], phrase=x["phrase"], entite_wikipedia=x.get("wikipedia", "")))
     scenes.append(scene(phrase=FIN, titre="Les deals de la semaine, chaque mardi"))
     return {"entite": {**vide, "nom": "Les deals de la semaine"}, "acteurs": [], "scenes": scenes}

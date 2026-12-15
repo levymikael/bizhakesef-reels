@@ -78,6 +78,22 @@ def main():
                 p["skip_rate"] = x["values"][0]["value"] if x.get("values") else x.get("total_value", {}).get("value")
         posts.append(p)
     out["posts"] = posts
+    # Trial reels (montrés aux non-abonnés seulement) : absents de la liste des posts, lus un par un (TRIAL_IDS)
+    trials = []
+    for tid in [x for x in os.environ.get("TRIAL_IDS", "").replace('"', "").strip("[]").split(",") if x.strip()]:
+        tid = tid.strip()
+        m = g(tid, fields="id,timestamp,media_product_type,permalink,is_shared_to_feed")
+        p = {"id": tid, **{k: m.get(k) for k in ("timestamp", "media_product_type", "permalink", "is_shared_to_feed", "erreur")}}
+        for metric in ("reach,views,likes,comments,saved,shares,ig_reels_avg_watch_time", "reels_skip_rate"):
+            ins = g(f"{tid}/insights", metric=metric)
+            for x in ins.get("data", []):
+                v = x["values"][0]["value"] if x.get("values") else x.get("total_value", {}).get("value")
+                p[x["name"]] = round(v / 1000, 1) if x["name"] == "ig_reels_avg_watch_time" else v
+            if "erreur" in ins:
+                p.setdefault("erreurs", []).append(ins["erreur"])
+        trials.append(p)
+    if trials:
+        out["trials"] = trials
     # Compte, jour par jour
     jours = {}
     debut, fin = int((dt.datetime.utcnow() - dt.timedelta(days=29)).timestamp()), int(dt.datetime.utcnow().timestamp())

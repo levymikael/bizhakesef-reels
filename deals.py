@@ -31,10 +31,10 @@ SCHEMA = {
     "properties": {
         "deals": {"type": "array", "items": {"type": "object", "properties": {
             "id": {"type": "string"}, "nature": {"type": "string", "enum": ["RACHAT", "LEVÉE"]},
-            "montant": {"type": "string"}, "montant_oral": {"type": "string"}, "montant_m_usd": {"type": "number"}, "titre": {"type": "string"},
+            "montant": {"type": "string"}, "jusqua": {"type": "boolean"}, "montant_oral": {"type": "string"}, "montant_m_usd": {"type": "number"}, "titre": {"type": "string"},
             "texte": {"type": "string"}, "phrase": {"type": "string"}, "wikipedia": {"type": "string"},
             "legende": {"type": "string"}, "verification": {"type": "string"}},
-            "required": ["id", "nature", "montant", "montant_oral", "montant_m_usd", "titre", "texte", "phrase", "wikipedia", "legende", "verification"]}},
+            "required": ["id", "nature", "montant", "jusqua", "montant_oral", "montant_m_usd", "titre", "texte", "phrase", "wikipedia", "legende", "verification"]}},
     },
     "required": ["deals"],
 }
@@ -46,7 +46,7 @@ Tu prépares le reel « Les deals de la semaine » : un compte à rebours des ra
 Règles :
 - Un deal par post, au plus """ + str(MAX_DEALS) + """ (les plus gros montants). `id` = l'identifiant du post.
 - Uniquement les faits des posts : aucun chiffre, nom ou date ajouté de mémoire. Un rachat seulement envisagé ou en négociation se dit comme tel (« visée par », « en négociation », « jusqu'à »), jamais comme conclu. Un montant « jusqu'à » ou estimé garde cette nuance.
-- `montant` : l'argent réellement en jeu, recopié tel quel du post, à la française (400 M$, 1,2 Md$, 34 M$) : le prix du rachat, ou le montant levé. JAMAIS une valorisation (une société « valorisée 1 Md$ » qui lève 100 M$ : le montant est 100 M$, la valorisation va dans `texte`). Pour une fourchette, garde le haut avec sa nuance (« jusqu'à 130 M$ »). `montant_oral` : ce montant tel qu'il se prononce, nuance comprise (« jusqu'à cent trente millions de dollars »). `montant_m_usd` : le même montant en millions de dollars, pour le classement (convertis approximativement les shekels et euros si besoin).
+- `montant` : l'argent réellement en jeu, recopié tel quel du post, à la française (400 M$, 1,2 Md$, 34 M$) : le prix du rachat, ou le montant levé. JAMAIS une valorisation (une société « valorisée 1 Md$ » qui lève 100 M$ : le montant est 100 M$, la valorisation va dans `texte`). Le chiffre seul, sans mot : pour une fourchette ou un montant « jusqu'à », le haut de la fourchette (« 400 M$ ») et `jusqua` à true ; sinon `jusqua` à false. `montant_oral` : ce montant tel qu'il se prononce, nuance comprise (« jusqu'à cent trente millions de dollars »). `montant_m_usd` : le même montant en millions de dollars, pour le classement (convertis approximativement les shekels et euros si besoin).
 - `nature` : RACHAT ou LEVÉE (levée de fonds).
 - `titre` (45 caractères maximum, avec un verbe) : l'acheteur ou l'investisseur d'abord s'il est connu en France (« CrowdStrike s'offre Novee »), sinon ce que fait la société avant son nom (« Une pépite du quantique lève 34 M$ »).
 - `texte` (70 caractères maximum) : ce que fait la société, concrètement (« cybersécurité des identités pour les entreprises »).
@@ -77,9 +77,10 @@ def rediger(posts):
     if out["deals"]:
         n, top = len(out["deals"]), out["deals"][-1]
         nb = {3: "Trois", 4: "Quatre", 5: "Cinq"}.get(n, str(n))
-        out["titre_couverture"] = f"{n} deals israéliens, le plus gros pèse {top['montant']}"
+        m = ("jusqu'à " if top.get("jusqua") else "") + top["montant"]
+        out["titre_couverture"] = f"{n} deals israéliens, le plus gros pèse {m}"
         if len(out["titre_couverture"]) > 50:
-            out["titre_couverture"] = f"{n} deals, le plus gros pèse {top['montant']}"
+            out["titre_couverture"] = f"{n} deals, le plus gros pèse {m}"
         out["phrase_couverture"] = f"{nb} deals israéliens cette semaine : le plus gros pèse {top['montant_oral']}."
         out["chiffre_couverture"] = top["montant"]
     return out

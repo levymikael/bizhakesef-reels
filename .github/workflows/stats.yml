@@ -14,6 +14,7 @@ jobs:
       IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      TRIAL_IDS: ${{ toJSON(github.event.client_payload.trial_ids) }}  # trial reels à relever (optionnel)
     steps:
       - uses: actions/checkout@v4
       - name: Relever les statistiques

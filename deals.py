@@ -29,36 +29,30 @@ MAX_DEALS = 5
 SCHEMA = {
     "type": "object",
     "properties": {
-        "titre_couverture": {"type": "string"},
-        "phrase_couverture": {"type": "string"},
-        "chiffre_couverture": {"type": "string"},
         "deals": {"type": "array", "items": {"type": "object", "properties": {
-            "id": {"type": "string"}, "nature": {"type": "string", "enum": ["RACHAT", "LEVÉE", "VALORISATION"]},
-            "montant": {"type": "string"}, "montant_m_usd": {"type": "number"}, "titre": {"type": "string"},
+            "id": {"type": "string"}, "nature": {"type": "string", "enum": ["RACHAT", "LEVÉE"]},
+            "montant": {"type": "string"}, "montant_oral": {"type": "string"}, "montant_m_usd": {"type": "number"}, "titre": {"type": "string"},
             "texte": {"type": "string"}, "phrase": {"type": "string"}, "wikipedia": {"type": "string"},
             "legende": {"type": "string"}, "verification": {"type": "string"}},
-            "required": ["id", "nature", "montant", "montant_m_usd", "titre", "texte", "phrase", "wikipedia", "legende", "verification"]}},
+            "required": ["id", "nature", "montant", "montant_oral", "montant_m_usd", "titre", "texte", "phrase", "wikipedia", "legende", "verification"]}},
     },
-    "required": ["titre_couverture", "phrase_couverture", "chiffre_couverture", "deals"],
+    "required": ["deals"],
 }
 
 PROMPT = """Tu es le rédacteur en chef de @bizhakesef, un média Instagram d'information en français sur l'économie israélienne. Ton : factuel, précis, neutre, sans sensationnalisme, sans tutoiement, sans question, sans conseil financier ni prévision.
 
-Tu prépares le reel « Les deals de la semaine » : un compte à rebours des rachats, levées de fonds et valorisations de la semaine, à partir UNIQUEMENT des posts ci-dessous. Le public est francophone et ne connaît pas la plupart de ces sociétés.
+Tu prépares le reel « Les deals de la semaine » : un compte à rebours des rachats et levées de fonds de la semaine, à partir UNIQUEMENT des posts ci-dessous. Le public est francophone et ne connaît pas la plupart de ces sociétés.
 
 Règles :
 - Un deal par post, au plus """ + str(MAX_DEALS) + """ (les plus gros montants). `id` = l'identifiant du post.
 - Uniquement les faits des posts : aucun chiffre, nom ou date ajouté de mémoire. Un rachat seulement envisagé ou en négociation se dit comme tel (« visée par », « en négociation », « jusqu'à »), jamais comme conclu. Un montant « jusqu'à » ou estimé garde cette nuance.
-- `montant` : recopié tel quel du post, à la française (400 M$, 1,2 Md$, 34 M$). `montant_m_usd` : le même montant en millions de dollars, pour le classement (convertis approximativement les shekels et euros si besoin).
-- `nature` : RACHAT, LEVÉE (levée de fonds) ou VALORISATION.
+- `montant` : l'argent réellement en jeu, recopié tel quel du post, à la française (400 M$, 1,2 Md$, 34 M$) : le prix du rachat, ou le montant levé. JAMAIS une valorisation (une société « valorisée 1 Md$ » qui lève 100 M$ : le montant est 100 M$, la valorisation va dans `texte`). Pour une fourchette, garde le haut avec sa nuance (« jusqu'à 130 M$ »). `montant_oral` : ce montant tel qu'il se prononce, nuance comprise (« jusqu'à cent trente millions de dollars »). `montant_m_usd` : le même montant en millions de dollars, pour le classement (convertis approximativement les shekels et euros si besoin).
+- `nature` : RACHAT ou LEVÉE (levée de fonds).
 - `titre` (45 caractères maximum, avec un verbe) : l'acheteur ou l'investisseur d'abord s'il est connu en France (« CrowdStrike s'offre Novee »), sinon ce que fait la société avant son nom (« Une pépite du quantique lève 34 M$ »).
 - `texte` (70 caractères maximum) : ce que fait la société, concrètement (« cybersécurité des identités pour les entreprises »).
 - `phrase` (voix off, 8 à 14 mots) : le deal, nombres écrits en toutes lettres comme ils se prononcent (« quatre cents millions de dollars »).
 - `wikipedia` : titre exact de la page Wikipédia anglaise de l'acheteur s'il est connu (pour son logo), sinon "".
 - `legende` : une phrase de 200 caractères maximum pour la légende Instagram. `verification` : « <montant> ← <extrait exact du post> ».
-- `titre_couverture` (50 caractères maximum) : le nombre de deals et le plus gros montant, sans dire lequel, par ex. « 5 deals israéliens, le plus gros pèse 400 M$ ». Pas de question, rien de plus fort que les faits.
-- `phrase_couverture` : la même chose à l'oral, nombres en toutes lettres, 8 à 14 mots.
-- `chiffre_couverture` : le plus gros montant, tel qu'il est écrit dans son `deal`.
 Pas d'emoji.
 
 POSTS MIS DE CÔTÉ CETTE SEMAINE :
@@ -79,6 +73,15 @@ def rediger(posts):
             vus.add(x["id"])
             deals.append(x)
     out["deals"] = sorted(sorted(deals, key=lambda x: -x["montant_m_usd"])[:MAX_DEALS], key=lambda x: x["montant_m_usd"])
+    # Couverture calculée, pas rédigée : elle annonce exactement le deal qui clôt le compte à rebours
+    if out["deals"]:
+        n, top = len(out["deals"]), out["deals"][-1]
+        nb = {3: "Trois", 4: "Quatre", 5: "Cinq"}.get(n, str(n))
+        out["titre_couverture"] = f"{n} deals israéliens, le plus gros pèse {top['montant']}"
+        if len(out["titre_couverture"]) > 50:
+            out["titre_couverture"] = f"{n} deals, le plus gros pèse {top['montant']}"
+        out["phrase_couverture"] = f"{nb} deals israéliens cette semaine : le plus gros pèse {top['montant_oral']}."
+        out["chiffre_couverture"] = top["montant"]
     return out
 
 
@@ -131,6 +134,8 @@ def main():
         import render_reel as R
         video = Path(tempfile.mkdtemp()) / "deals.mp4"
         R.render({"id": "", "titre": c["titre"], "caption": c["caption"], "slides": [], "plan": plan}, video)
+        import notify
+        print("maquette :", notify.upload_video(str(video), "deals-maquette"))
         PC._tg("sendVideo", {"chat_id": os.environ["ADMIN_CHAT_ID"].strip(),
                              "caption": f"🧪 MAQUETTE, ne sera pas publiée : « Les deals de la semaine »\n\n{c['caption']}"[:1024]},
                {"video": ("deals.mp4", video.read_bytes(), "video/mp4")})

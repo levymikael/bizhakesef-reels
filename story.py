@@ -24,21 +24,44 @@ def graph(method, path, **q):
         raise RuntimeError(json.load(e).get("error", {}).get("message", str(e)))
 
 
+def publier(video):
+    """Publie la vidéo en story ; renvoie l'identifiant Instagram de la story."""
+    cid = graph("POST", f"{IG}/media", media_type="STORIES", video_url=video)["id"]
+    for _ in range(40):  # Instagram traite la vidéo (souvent 20 à 60 s)
+        st = graph("GET", cid, fields="status_code,status").get("status_code")
+        if st == "FINISHED":
+            break
+        if st in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"traitement de la vidéo refusé par Instagram ({st})")
+        time.sleep(6)
+    else:
+        raise RuntimeError("traitement de la vidéo trop long")
+    return graph("POST", f"{IG}/media_publish", creation_id=cid)["id"]
+
+
+def marquer_trial(jid):
+    """Trial partagé aux abonnés : sa story est faite (registre de trial_suivi.py). Renvoie True si elle l'était déjà."""
+    reg = PC.load_plan("trials") or {"trials": []}
+    deja = any(t.get("id") == jid and t.get("story") for t in reg["trials"])
+    for t in reg["trials"]:
+        if t.get("id") == jid:
+            t["story"] = True
+    PC.save_plan("trials", reg)
+    return deja
+
+
 def main():
     job = json.loads(os.environ["JOB"])
     titre = job.get("titre", "")
+    if job.get("id"):  # story d'un trial (bouton 📲) : pas de doublon avec le suivi automatique
+        reg = PC.load_plan("trials") or {"trials": []}
+        if any(t.get("id") == job["id"] and t.get("story") for t in reg["trials"]):
+            PC.send_text(f"ℹ️ La story de « {titre} » est déjà publiée.")
+            return
     try:
-        cid = graph("POST", f"{IG}/media", media_type="STORIES", video_url=job["video"])["id"]
-        for _ in range(40):  # Instagram traite la vidéo (souvent 20 à 60 s)
-            st = graph("GET", cid, fields="status_code,status").get("status_code")
-            if st == "FINISHED":
-                break
-            if st in ("ERROR", "EXPIRED"):
-                raise RuntimeError(f"traitement de la vidéo refusé par Instagram ({st})")
-            time.sleep(6)
-        else:
-            raise RuntimeError("traitement de la vidéo trop long")
-        sid = graph("POST", f"{IG}/media_publish", creation_id=cid)["id"]
+        sid = publier(job["video"])
+        if job.get("id"):
+            marquer_trial(job["id"])
         print("Story publiée :", sid)
         PC.send_text(f"📲 Story publiée : {titre}")
     except Exception as e:

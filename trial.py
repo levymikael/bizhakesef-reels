@@ -47,8 +47,13 @@ def main():
         plan = PC.load_plan(jid) or {}
         PC.save_plan(jid, {**plan, "trial": {"ig_id": mid, "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                                              "video": url, "format": job.get("format", "")}})
-        PC.send_text(f"🧪 Trial reel publié (montré à des non-abonnés seulement) : {titre}\n"
-                     "Tu pourras le montrer à tes abonnés depuis l'appli Instagram si tu le souhaites.")
+        # Bouton story : à toucher seulement après « Partager à tous » dans l'appli (sinon la story dévoile le trial aux abonnés)
+        PC._tg("sendMessage", {"chat_id": os.environ["ADMIN_CHAT_ID"].strip(),
+               "text": f"🧪 Trial reel publié (montré à des non-abonnés seulement) : {titre}\n"
+                       "Tu pourras le montrer à tes abonnés depuis l'appli Instagram si tu le souhaites. "
+                       "Une fois que c'est fait, touche le bouton ci-dessous pour publier aussi sa story.",
+               "reply_markup": json.dumps({"inline_keyboard": [[{"text": "📲 Publier la story (après partage à tous)",
+                                                                 "callback_data": f"TRS|{jid}"}]]})})
     except Exception as e:
         print("Échec trial reel :", e)
         PC.send_text(f"⚠️ Trial reel non publié ({titre}) : {e}")

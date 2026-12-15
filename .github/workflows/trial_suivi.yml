@@ -5,6 +5,8 @@ on:
   schedule:
     - cron: "20 5-19/2 * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [trial_suivi]
 
 concurrency:
   group: trial-suivi

@@ -1,0 +1,35 @@
+name: Les deals de la semaine Bizhakesef
+
+# Lundi matin, le relais Cloudflare envoie les deals mis de côté (bouton « 🤝 Deals de la semaine ») : GitHub rédige le
+# plan du reel en compte à rebours et le renvoie au relais (« DEALS| »), qui crée la ligne et lance le montage.
+on:
+  repository_dispatch:
+    types: [deals]
+
+jobs:
+  deals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      MAKE_HOOK_URL: ${{ secrets.MAKE_HOOK_URL }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      JOB: ${{ toJSON(github.event.client_payload) }}
+      PW_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer FFmpeg et Playwright (pour la maquette)
+        run: |
+          pip install -q playwright imageio-ffmpeg pillow
+          echo "FFMPEG=$(python -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')" >> "$GITHUB_ENV"
+      - name: Rédiger le reel
+        run: python deals.py

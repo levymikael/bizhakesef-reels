@@ -1,0 +1,27 @@
+name: Suivi des trial reels Bizhakesef
+
+# Toutes les 2 heures en journée : story d'un trial dès qu'il est partagé aux abonnés (trial_suivi.py).
+on:
+  schedule:
+    - cron: "20 5-19/2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: trial-suivi
+  cancel-in-progress: false
+
+jobs:
+  suivi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Suivre les trials
+        run: python trial_suivi.py

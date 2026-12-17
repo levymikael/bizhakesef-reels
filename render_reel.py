@@ -995,22 +995,8 @@ def compose_montage(paires, job_id):
 
 
 def _telecharger(c):
-    # Certains sites (presse israélienne, Wikimedia parfois) refusent les serveurs GitHub (403) alors que l'image
-    # s'ouvre normalement ailleurs : on réessaie avec un navigateur, puis via le proxy d'images public wsrv.nl.
-    essais = [(c["url"], UA),
-              (c["url"], {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36"}),
-              ("https://wsrv.nl/?url=" + urllib.parse.quote(c["url"], safe="") + "&output=png", UA)]
-    err = None
-    for url, h in essais:
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40) as r:
-                data = r.read()
-            if len(data) > 500:
-                return {**c, "data": data, "mime": "image/png" if data[1:4] == b"PNG" else "image/jpeg"}
-        except Exception as e:
-            err = e
-            print("image refusée :", url[:90], e)
-    raise err or RuntimeError("image vide : " + c["url"])
+    import photo_choice as PC
+    return PC.telecharger(c)
 
 
 CLES = ("url", "credit", "label", "logo", "nom", "ia")
@@ -1347,9 +1333,15 @@ def render(job, out):
                 print("montage impossible :", e, file=sys.stderr)
         step(f"{len(cands)} photos candidates")
         if cands:
-            PC.save_plan(job["id"], {**plan, "photo_vus": vus + [c["url"] for c in cands], "photo_candidats": [
+            # « Autres photos » : elles s'ajoutent aux précédentes (numéros à la suite), dont les boutons restent valables
+            avant = (saved or {}).get("photo_candidats", []) if job.get("autres") else []
+            cands = cands[:PC.MAX_PHOTOS - len(avant)]
+            if not cands:
+                PC.send_text(f"🤷 Déjà {len(avant)} photos proposées pour « {job.get('titre', '')} ». Choisis parmi elles (« 📸 Revoir les photos ») ou envoie la tienne.")
+                return {"choix": 0}
+            PC.save_plan(job["id"], {**plan, "photo_vus": vus + [c["url"] for c in cands], "photo_candidats": avant + [
                 {k: c.get(k) for k in CLES} for c in cands]})
-            PC.send_choice(job["id"], job.get("titre", ""), cands)
+            PC.send_choice(job["id"], job.get("titre", ""), cands, debut=len(avant))
             return {"choix": len(cands), "verification_photos": PHOTO_LOG}
         if job.get("autres"):  # rien de nouveau : on le dit, les boutons précédents restent valables
             PC.send_text(f"🤷 Pas d'autres photos convenables pour « {job.get('titre', '')} ». Choisis parmi les précédentes.")

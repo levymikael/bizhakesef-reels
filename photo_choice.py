@@ -87,14 +87,38 @@ def _tg(method, fields, files=None):
             time.sleep(8)
 
 
-def send_choice(job_id, titre, cands, question=None, sans_montage=False):
+MAX_PHOTOS = 9  # boutons PH1 à PH9
+UA = {"User-Agent": "BizhakesefReel/1.0 (https://github.com/levymikael/bizhakesef-reels)"}
+
+
+def telecharger(c):
+    # Certains sites (presse israélienne, Wikimedia parfois) refusent les serveurs GitHub (403) alors que l'image
+    # s'ouvre normalement ailleurs : on réessaie avec un navigateur, puis via le proxy d'images public wsrv.nl.
+    essais = [(c["url"], UA),
+              (c["url"], {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36"}),
+              ("https://wsrv.nl/?url=" + urllib.parse.quote(c["url"], safe="") + "&output=png", UA)]
+    err = None
+    for url, h in essais:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40) as r:
+                data = r.read()
+            if len(data) > 500:
+                return {**c, "data": data, "mime": "image/png" if data[1:4] == b"PNG" else "image/jpeg"}
+        except Exception as e:
+            err = e
+            print("image refusée :", url[:90], e)
+    raise err or RuntimeError("image vide : " + c["url"])
+
+
+def send_choice(job_id, titre, cands, question=None, sans_montage=False, debut=0):
     """Envoie les photos candidates (album numéroté) puis les boutons de choix.
-    question : texte à la place de la question habituelle ; sans_montage : bouton « Pas de montage » (PH4)."""
+    question : texte à la place de la question habituelle ; sans_montage : bouton « Pas de montage » (PH4) ;
+    debut : nombre de photos déjà proposées avant celles-ci (la numérotation continue)."""
     chat = os.environ["ADMIN_CHAT_ID"].strip()
     media, files = [], {}
     for i, c in enumerate(cands):
         files[f"p{i}"] = (f"p{i}.jpg", _flatten(c["data"], c["mime"]), "image/jpeg")
-        media.append({"type": "photo", "media": f"attach://p{i}", "caption": f"{i + 1}" + (" (logo)" if c.get("logo") else "")
+        media.append({"type": "photo", "media": f"attach://p{i}", "caption": f"{c.get('num') or debut + i + 1}" + (" (logo)" if c.get("logo") else "")
                       + (" (illustration IA)" if c.get("ia") else "") + (f" · « {titre} »" if i == 0 else "")})
     if len(media) == 1:
         _tg("sendPhoto", {"chat_id": chat, "caption": media[0]["caption"]}, {"photo": files["p0"]})
@@ -105,13 +129,13 @@ def send_choice(job_id, titre, cands, question=None, sans_montage=False):
             print("album refusé, envoi photo par photo :", e)
             for i, m in enumerate(media):
                 _tg("sendPhoto", {"chat_id": chat, "caption": m["caption"]}, {"photo": files[f"p{i}"]})
-    nums = [{"text": f"{i + 1}", "callback_data": f"PH{i + 1}|{job_id}"} for i in range(len(cands))]
+    nums = [{"text": f"{n}", "callback_data": f"PH{n}|{job_id}"} for n in (c.get("num") or debut + i + 1 for i, c in enumerate(cands))]
     autres = [{"text": "🔁 Autres photos", "callback_data": f"PHX|{job_id}"}, {"text": "📷 Ma photo", "callback_data": f"RPHO|{job_id}"}]
     if sans_montage:
         autres.append({"text": "🖼 Pas de montage", "callback_data": f"PH4|{job_id}"})
     else:  # aucune photo ne plaît : couverture graphique aux couleurs du compte
         autres.append({"text": "🎨 Sans photo", "callback_data": f"PH0|{job_id}"})
-    kb = {"inline_keyboard": [nums, autres]}
+    kb = {"inline_keyboard": [nums[:5]] + ([nums[5:]] if nums[5:] else []) + [autres]}
     texte = (f"{question}\nReel « {titre} »" if question else
              f"📸 Quelle photo en couverture du reel « {titre} » ?\nLe montage démarre dès ton choix (1 à 2 minutes).")
     _tg("sendMessage", {"chat_id": chat, "reply_markup": json.dumps(kb, ensure_ascii=False), "text": texte})

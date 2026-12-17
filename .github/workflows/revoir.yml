@@ -1,0 +1,23 @@
+name: Revoir les photos d'un reel Bizhakesef
+
+# Bouton « 📸 Revoir les photos » des rappels Telegram : renvoie les photos déjà proposées, sans nouvelle recherche.
+on:
+  repository_dispatch:
+    types: [revoir_photos]
+
+jobs:
+  revoir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      JOB: ${{ toJSON(github.event.client_payload) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - name: Renvoyer les photos
+        run: python revoir.py

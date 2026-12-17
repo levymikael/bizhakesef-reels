@@ -1,9 +1,7 @@
 name: Suivi des trial reels Bizhakesef
 
-# Toutes les 2 heures en journée : story d'un trial dès qu'il est partagé aux abonnés (trial_suivi.py).
+# Lancé par le relais Cloudflare toutes les 2 heures en journée : story d'un trial dès qu'il est partagé aux abonnés (trial_suivi.py).
 on:
-  schedule:
-    - cron: "20 5-19/2 * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [trial_suivi]

@@ -26,6 +26,31 @@ def serie(job):
     return "portrait" if "PORTRAIT" in k else "savoir" if "SAVIEZ" in k else "actu"
 
 
+def chiffre_court(c):
+    """Ramène le chiffre clé à sa forme courte française : l'IA écrit parfois « NIS700million », « 78 milliards $ »
+    ou « 130 magasins », trop longs pour tenir en très grand sur la slide."""
+    c = (c or "").strip()
+    if not c:
+        return c
+    t = re.sub(r"\bNIS\s*|\bshekels?\b|\bsh[ée]kels?\b", "₪", c, flags=re.I)
+    t = re.sub(r"(?i)\b(milliards?|billions?|bn)\b", "Md", t)
+    t = re.sub(r"(?i)\b(millions?|mn)\b", "M", t)
+    t = re.sub(r"(?i)(\d)\s*(million|milliard|bn|mn)", lambda m: m.group(1) + ("Md" if m.group(2).lower() in ("milliard", "bn") else "M"), t)
+    t = re.sub(r"(?i)\b(de|d')\s*(?=[$€₪]|dollars?|euros?)", "", t)
+    t = re.sub(r"(?i)\bdollars?\b", "$", t); t = re.sub(r"(?i)\beuros?\b", "€", t)
+    m = re.match(r"^([$€₪])\s*(.+)$", t)                 # « ₪700 M », « $1 Md » → « 700 M₪ », « 1 Md$ »
+    if m and not re.search(r"[$€₪]", m.group(2)):
+        t = m.group(2).strip() + m.group(1)
+    t = re.sub(r"(\d)\s*(Md|M|k)?\s*([$€₪])", lambda m: f"{m.group(1)} {m.group(2) or ''}{m.group(3)}", t)
+    t = re.sub(r"(\d)\s*(Md|M)\s*-\s*(\d+(?:[.,]\d+)?)\s*\2", r"\1-\3 \2", t)   # « 3M-10M » → « 3-10 M »
+    t = re.sub(r"(\d)\s+(Md|M)\s+([$€₪])", r"\1 \2\3", t)
+    t = re.sub(r"(\d)(Md|M)\s*([$€₪])", r"\1 \2\3", t)
+    t = re.sub(r"(\d)\s*-\s*(\d[\d.,]*) (Md|M)\s*([$€₪])", r"\1-\2 \3\4", t)
+    # un nom collé au nombre (« 130 magasins ») : le titre de la slide le dit déjà, on ne garde que le nombre
+    t = re.sub(r"^([+\-−]?[\d.,  ]+)\s+[A-Za-zÀ-ÿ]{4,}.*$", r"\1", t)
+    return re.sub(r"\s{2,}", " ", t).strip()
+
+
 MAX_FAITS = 5  # carrousel d'actu : couverture, 5 faits au plus, « À retenir », fin = 8 slides
 
 
@@ -35,12 +60,13 @@ def nettoyer(job):
     - efface un titre qui ne fait que répéter le chiffre (« 239 » puis « 239 magasins ») ;
     - limite à MAX_FAITS slides de faits, les plus importants venant en premier."""
     if serie(job) != "actu":
-        return job["slides"]
+        return [{**s, "chiffre": chiffre_court(s.get("chiffre"))} for s in job["slides"]]
     vide = lambda x: not (x or "").strip()
     norm = lambda x: re.sub(r"[\s  ]", "", (x or "").lower())
     out, faits, vus = [], 0, {""}
     for s in job["slides"]:
         s = dict(s)
+        s["chiffre"] = chiffre_court(s.get("chiffre"))
         emo = (s.get("emoji") or "").strip()
         if emo in vus or s.get("type") == "cta" or "RETENIR" in (s.get("kicker") or "").upper():
             emo = ""  # un emoji ne sert qu'une fois, jamais sur « À retenir » ni sur la fin

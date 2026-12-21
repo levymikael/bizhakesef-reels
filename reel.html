@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Color+Emoji&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Inter:wght@500;600;700;800;900&family=Noto+Color+Emoji&display=block" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root { --blue: #0038B8; --blue2: #2F6BFF; --ink: #0B1B3F; --muted: #5B6B8C; --soft: #EEF3FF;
@@ -62,6 +62,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #fff; 
 .cta-logo { position: absolute; left: 50%; top: 560px; width: 300px; height: 300px; margin-left: -150px; border-radius: 70px;
             background: var(--blue); display: grid; place-items: center; box-shadow: 0 40px 90px rgba(0,56,184,.35); }
 .cta-logo svg { width: 190px; height: 190px; }
+.cta-logo.shekel { border-radius: 50%; background: #0038B8; font-family: 'Archivo', 'Inter', sans-serif; font-weight: 900; font-size: 206px; line-height: 1; color: #fff; padding-bottom: 8px; box-sizing: border-box; }
 .cta-name { position: absolute; left: 0; right: 0; top: 920px; text-align: center; font-weight: 900; font-size: 88px; letter-spacing: .06em; color: var(--blue); }
 .cta-sub { position: absolute; left: 80px; right: 80px; top: 1040px; text-align: center; font-weight: 700; font-size: 50px; line-height: 1.25; }
 .cta-btn { position: absolute; left: 50%; top: 1230px; transform: translateX(-50%); padding: 30px 60px; border-radius: 60px;
@@ -181,7 +182,7 @@ function sceneHTML(s, i) {
   const col = tcol(s.tendance);
   if (i === N - 1) {
     return `<div class="scene" id="s${i}">
-      <div class="cta-logo a" data-k="pop">${STAR_W}</div>
+      <div class="cta-logo shekel a" data-k="pop">₪</div>
       <div class="cta-name a" data-k="up" data-d=".25">BIZHAKESEF</div>
       <div class="cta-sub a" data-k="up" data-d=".4">L'économie israélienne en&nbsp;français, chaque&nbsp;jour</div>
       <div class="cta-btn a" data-k="pulse" data-d=".6">Suivre @bizhakesef</div></div>`;

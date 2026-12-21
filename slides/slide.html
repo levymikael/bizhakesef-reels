@@ -72,5 +72,14 @@
       if (s > +el.dataset.min) el.style.fontSize = (s * 0.96) + 'px';
     });
   }
+  // 3. Le chiffre clé doit tenir en largeur : on le réduit (jusqu'à 70 px) tant qu'il dépasse ou qu'un mot est coupé
+  var ch = document.querySelector('.chiffre');
+  if (ch && ch.textContent.trim()) {
+    ch.style.whiteSpace = 'nowrap';
+    ch.style.maxWidth = '100%';
+    for (var k = 0; k < 80 && ch.scrollWidth > ch.clientWidth + 1 && parseFloat(ch.style.fontSize) > 70; k++)
+      ch.style.fontSize = (parseFloat(ch.style.fontSize) * 0.95) + 'px';
+    if (ch.scrollWidth > ch.clientWidth + 1) ch.style.whiteSpace = 'normal';
+  }
 })();
 </script>

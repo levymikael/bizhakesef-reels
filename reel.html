@@ -144,7 +144,7 @@ const tcol = t => t === "hausse" ? "var(--up)" : t === "baisse" ? "var(--down)" 
 
 // Chiffre : préfixe, valeur numérique, décimales, suffixe (pour le compteur)
 function parseNum(s) {
-  const m = String(s || "").match(/^(.*?)([+\-−]?)(\d[\d\s  .]*?(?:,\d+)?)(\D.*)?$/);
+  const m = String(s || "").match(/^(.*?)([+\-−]?)(\d(?:[\d.]|[\s  ](?=\d))*(?:,\d+)?)(\D.*)?$/);
   if (!m) return null;
   const raw = m[3].replace(/[\s  ]/g, "");
   const dec = (raw.split(",")[1] || "").length;

@@ -49,14 +49,14 @@ Pour chaque scène :
 - `entite_wikipedia` : si la scène parle surtout d'une autre société ou personne que l'entité principale, son titre exact sur Wikipédia en anglais ; sinon "".
 La scène 1 est l'accroche, décisive : la plupart des spectateurs décident de rester ou de passer en moins de 3 secondes. Pour elle seule :
 - `chiffre` obligatoire dès que l'information comporte un nombre (montant, pourcentage, prix, record, date) : le plus frappant.
-- `titre` : le fait et sa conséquence concrète, jamais un simple sujet. « Taxe sur les billets d'avion » est interdit ; « Une nouvelle taxe sur chaque billet d'avion » convient. Quand l'information comporte deux nombres qui se comparent (avant et après, demandé et obtenu, prévu et réalisé, un chiffre et son record précédent), montre ce CONTRASTE : les deux nombres vont dans `avant` et `chiffre`, qui s'affichent en grand (« 30 ₪ → 45 ₪ ») ; c'est la formule qui retient le mieux (« de 38 m² à 6 Md₪ »). Les deux nombres ont la même unité et mesurent la même chose. Le titre dit alors ce que ce contraste signifie, sans répéter ces deux nombres et sans rien changer au sens de la source (qui gagne, qui perd, qui paie) : pour un abonnement qui passe de 30 à 45 ₪, « L'abonnement augmente de moitié ». Dans tous les cas, le titre ne répète jamais le nombre de `chiffre`, mais il doit se comprendre SEUL, en une seconde : il nomme l'objet (le beignet, le salaire, le litre d'essence) et dit ce que le chiffre ou le contraste signifie (« Un beignet peut coûter vingt fois plus cher », « L'essence baisse pour le deuxième mois »). Interdit : tout renvoi vague au chiffre affiché, comme « ce montant », « ce prix », « ce niveau », « autant de… », « des sommets », « en trombe » ; un titre qui n'a de sens qu'en lisant le chiffre est raté.
+- `titre` : le fait et sa conséquence concrète, jamais un simple sujet. « Taxe sur les billets d'avion » est interdit ; « Une nouvelle taxe sur chaque billet d'avion » convient. Quand l'information comporte deux nombres qui se comparent (avant et après, demandé et obtenu, prévu et réalisé, un chiffre et son record précédent), montre ce CONTRASTE : les deux nombres vont dans `avant` et `chiffre`, qui s'affichent en grand (« 30 ₪ → 45 ₪ ») ; c'est la formule qui retient le mieux (« de 38 m² à 6 Md₪ »). Les deux nombres ont la même unité et mesurent la même chose, et la source les oppose vraiment : la même grandeur à deux moments (« 544 ventes contre 1 221 le trimestre précédent », « passe de 30 à 45 ₪ ») ou pour deux sujets qu'elle compare (« le salaire d'un ministre, quatre fois le salaire moyen »). Une FOURCHETTE n'est jamais un avant/après : « entre 76 et 92 ₪ », « 76-92 ₪ de l'heure », « de 76 à 92 ₪ selon l'ancienneté » décrivent des valeurs qui coexistent, pas une hausse ; dans ce cas `avant` reste "". Le titre dit alors ce que ce contraste signifie, sans répéter ces deux nombres et sans rien changer au sens de la source (qui gagne, qui perd, qui paie) : pour un abonnement qui passe de 30 à 45 ₪, « L'abonnement augmente de moitié ». Dans tous les cas, le titre ne répète jamais le nombre de `chiffre`, mais il doit se comprendre SEUL, en une seconde : il nomme l'objet (le beignet, le salaire, le litre d'essence) et dit ce que le chiffre ou le contraste signifie (« Un beignet peut coûter vingt fois plus cher », « L'essence baisse pour le deuxième mois »). Interdit : tout renvoi vague au chiffre affiché, comme « ce montant », « ce prix », « ce niveau », « autant de… », « des sommets », « en trombe » ; un titre qui n'a de sens qu'en lisant le chiffre est raté.
 - `avant` : le nombre de comparaison quand il existe (« 205 ₪ », « 2,5 M₪ »), écrit comme `chiffre`, qui reste la valeur d'arrivée ou la plus frappante ; sinon "". Les deux nombres doivent figurer dans les slides ou la légende.
 - `kicker` : le sujet précis en 1 à 3 mots (« BILLETS D'AVION », « EL AL », « SHEKEL »), jamais une rubrique (« MACRO », « TECH », « ENTREPRISES », « MARCHÉS », « BOURSE »). Quand l'information porte sur une société ou une personne, c'est son nom (« MIZRAHI TEFAHOT »), et le titre la nomme aussi.
 - `phrase` : 5 à 9 mots, qui commence directement par le fait ou le chiffre, sans préambule (« Israël envisage », « Selon », « Voici »).
 - Les termes forts (record mondial, première, le plus grand, le seul, le chiffre clé) vont TOUJOURS dans le `titre`, qui s'affiche en grand, jamais seulement dans le `texte`, écrit en petit : si un `texte` contient un mot plus fort que son `titre`, échange-les. Un titre vague (« bat tous les records ») ne remplace pas le terme exact (« Record mondial pour un seul vol »).
 - Si les slides ou la légende présentent le fait comme un record, une première, le plus grand ou le seul, le `titre` et la `phrase` de la scène 1 le disent avec ce mot exact (« Record mondial pour un seul vol », « Une première mondiale ») : le chiffre seul ne dit pas au spectateur qu'il est exceptionnel.
 Quand l'information touche le quotidien du public (prix, shekel, impôts, salaires, logement, crédit, voyages), la scène 1 annonce d'abord cet EFFET CONCRET pour les gens, avec son chiffre (« 45 ₪ de plus par billet d'avion »), plutôt que la décision ou l'acteur qui la prend : c'est ce qui retient au-delà de 3 secondes. Toujours à la troisième personne, sans exagération.
-Le public ne connaît pas les sociétés israéliennes : à sa première apparition (scène 1 ou 2), chaque société ou personne au cœur de l'information est présentée par son activité et, quand les slides ou la légende le donnent, sa taille (« l'enseigne de chaussures TO GO », « Scoop et ses 75 magasins », « le groupe américain F5 »), dans le `texte` de la scène ou dans sa `phrase`. Reprends uniquement les présentations des slides et de la légende, sans en ajouter.
+Le public ne connaît pas les sociétés israéliennes : à sa première apparition (scène 1 ou 2), chaque société ou personne au cœur de l'information est présentée par son activité et, quand les slides ou la légende le donnent, sa taille (« l'enseigne de chaussures TO GO », « Scoop et ses 75 magasins », « le groupe américain F5 »), dans le `texte` de la scène ou dans sa `phrase`. Reprends uniquement les présentations des slides et de la légende, sans en ajouter. Un rôle (fondateur, cofondateur, PDG, actionnaire, investisseur, acheteur) n'est attribué à une personne ou à une société que s'il est écrit tel quel dans les slides ou la légende : celui qui finance une société n'en est pas le fondateur, une levée de fonds en cours n'est pas une levée réalisée.
 La dernière scène est la scène de fin : `phrase` exactement « Suivez Bizhakesef pour l'actualité économique d'Israël. », les autres champs vides.
 
 `entite` : la société, la personnalité ou l'institution au cœur de l'information. Jamais la SOURCE d'une prévision, d'une étude, d'une analyse ou d'un commentaire (les économistes d'une banque, un cabinet d'analystes, une agence de notation qui commente, un institut de sondage, un média) : quand l'information est « selon la banque X, le dollar tombera à 3 ₪ », le sujet est le shekel (type « aucune »), pas la banque X. La source n'est l'entité que si l'information porte sur elle-même (ses résultats, son rachat, sa décision). Quand une personnalité est nommée dans le titre parce que l'information dépend d'elle (« un dollar à 3 ₪ en cas de gouvernement Eisenkot »), c'est elle l'entité (type « personne ») : son visage attire l'œil, et `theme_photo` apporte l'image du sujet (les billets, etc.). `nom` : son nom usuel. `wikipedia` : son titre exact sur Wikipédia en anglais (ex. « Teva Pharmaceuticals », « Bezalel Smotrich », « Bank of Israel »). `type` : « entreprise », « personne », « institution », ou « aucune » pour un sujet général. `site` : pour une société ou une institution, le domaine de son site officiel (« biocatch.com », « boi.org.il »), seulement si tu en es certain ; sinon "".
@@ -182,6 +182,10 @@ def analyse(caption, slides, maj="", actu=False):
                 sc[0].update(chiffre=sc[k]["chiffre"], tendance=sc[k].get("tendance", "neutre"))
             else:
                 sc[0]["avant"] = ""
+        # Une fourchette de la source (« 76-92 ₪ », « entre 76 et 92 ₪ ») n'est jamais un avant → après (reel Dan, 22/12/2026)
+        if sc[0].get("avant") and _fourchette(caption, sc[0]["avant"], sc[0].get("chiffre")):
+            print(f"avant/après retiré : {sc[0]['avant']} et {sc[0]['chiffre']} forment une fourchette dans la source", file=sys.stderr)
+            sc[0]["avant"] = ""
         # Le nom de la société ou de la personne est visible sur la couverture
         ent = out.get("entite") or {}
         nom = (ent.get("nom") or "").strip()
@@ -226,6 +230,8 @@ def analyse(caption, slides, maj="", actu=False):
         sc[0]["titre"] = f"{nom} : {t[0].lower()}{t[1:]}"
     if actu:
         verifier(sc, caption, nom)
+        if sc and sc[0].get("avant") and sc[0].get("chiffre") and _duel_actif():
+            duel_couverture(sc[0], caption)
     return out
 
 
@@ -328,6 +334,9 @@ def verifier(scenes, caption, nom=""):
         "attribué à autre chose.\n"
         "- Aucun fait, nombre, qualificatif ou jugement absent de la source. Qui fait quoi, qui gagne, qui perd, qui "
         "paie : exactement comme dans la source.\n"
+        "- Les rôles (fondateur, PDG, actionnaire, investisseur, acheteur) et l'état d'avancement (négociation, accord signé, "
+        "levée en cours ou réalisée) sont exactement ceux de la source : un investisseur n'est pas un fondateur, une "
+        "négociation n'est pas une vente conclue.\n"
         "- Ton neutre de journal, pas de question, pas de tutoiement. Français correct (apostrophes, accords).\n"
         "- Pas deux scènes qui disent la même chose.\n"
         + (f"- Scène 0 (couverture) : le titre ET la phrase nomment « {nom} » ; le titre ne répète pas le chiffre "
@@ -387,6 +396,94 @@ def _clean(scenes):
         t = s.get("texte", "")
         if len(t) > LIMITS["texte"] + 25 or len(_norm(t)) <= 3 or _norm(t) == _norm(s.get("chiffre", "")):
             s["texte"] = ""
+
+
+# ---------- Template DUEL (préparé le 22/12/2026, actif à partir du 31/12/2026) ----------
+DUEL_DEBUT = "2026-12-31"  # après le bilan du test des trials (30/12) : un changement éditorial à la fois
+
+
+def _duel_actif():
+    from datetime import datetime, timezone, timedelta
+    return os.environ.get("REEL_DUEL") == "1" or datetime.now(timezone(timedelta(hours=2))).strftime("%Y-%m-%d") >= DUEL_DEBUT
+
+
+def _num_regex(c):
+    """Nombre d'un chiffre affiché (« 1 221 », « 54 957 ₪ ») en expression qui tolère les espaces de la source."""
+    m = re.search(r"\d(?:[\d.,]|[\s  ](?=\d))*", c or "")
+    if not m:
+        return None
+    chiffres = re.sub(r"[\s  .]", "", m.group())
+    return r"[\s  .]?".join(re.escape(x) for x in chiffres)
+
+
+def _fourchette(caption, a, b):
+    """Les deux nombres forment-ils une fourchette dans la source (« 76-92 ₪ », « 76 ‑ 92 », « entre 76 et 92 ») ?"""
+    ra, rb = _num_regex(a), _num_regex(b)
+    if not ra or not rb:
+        return False
+    t = caption or ""
+    unite = r"(?:\s*(?:₪|%|\$|€|M₪|Md₪|M\$|Md\$|shekels?))?"
+    for x, y in ((ra, rb), (rb, ra)):
+        if re.search(rf"(?<![\d,]){x}{unite}\s*[-‑–—]\s*{y}(?![\d,])", t) or \
+           re.search(rf"\bentre\s+{x}{unite}\s+et\s+{y}(?![\d,])", t, re.I):
+            return True
+    return False
+
+
+DUEL_SCHEMA = {"type": "object", "required": ["compare", "label_a", "label_b", "ecart", "raison"], "properties": {
+    "compare": {"type": "boolean"}, "label_a": {"type": "string"}, "label_b": {"type": "string"},
+    "ecart": {"type": "string"}, "raison": {"type": "string"}}}
+FOIS = {"deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8, "neuf": 9, "dix": 10}
+
+
+def duel_couverture(s0, caption):
+    """Couverture en face-à-face (reel.html, champ `duel`) quand la source oppose vraiment `avant` et `chiffre` :
+    étiquettes et écart tirés de la source par le modèle le plus fiable, puis contrôlés ici (aucun nombre absent de la
+    source, écart jamais calculé). Au moindre doute, pas de duel : la couverture habituelle « avant → chiffre » reste."""
+    a, b = s0["avant"], s0["chiffre"]
+    prompt = (
+        "Tu es secrétaire de rédaction d'un média d'information économique en français. La couverture d'un reel va "
+        f"afficher deux nombres face à face : A = « {a} » et B = « {b} », sous le titre « {s0.get('titre', '')} ».\n"
+        "Réponds en JSON, d'après la SOURCE uniquement :\n"
+        "- `compare` : true seulement si la source oppose ces deux nombres comme la MÊME grandeur à deux moments (avant et "
+        "après) ou pour deux sujets qu'elle compare (le salaire moyen et celui d'un ministre). false pour une fourchette "
+        "(« entre 76 et 92 ₪ », « 76-92 ₪ »), pour deux grandeurs différentes, ou si A ou B n'est pas dans la source.\n"
+        "- `label_a`, `label_b` : ce que représente chaque nombre, 2 à 4 mots, 18 caractères au plus, tirés de la source : "
+        "la période (« Trimestre précédent », « Août à octobre », « En 2025 ») ou le sujet (« Salaire moyen », « Un ministre, "
+        "brut »). Les deux étiquettes se lisent ensemble et distinguent clairement A de B : jamais une étiquette vague qui "
+        "pourrait s'appliquer aux deux (« Au trimestre », « Ventes »). Jamais un nombre absent de la source.\n"
+        "- `ecart` : l'écart entre A et B tel qu'il est ÉCRIT dans la source (« −55,4 % », « ×4 » pour « quatre fois », "
+        "« +20 % »), sinon \"\". Ne le calcule jamais toi-même.\n"
+        "- `raison` : une phrase.\n\nSOURCE :\n" + caption[:2500])
+    try:
+        d = first_ok(RANK_MODELS, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {
+            "responseMimeType": "application/json", "responseJsonSchema": DUEL_SCHEMA}})
+        r = json.loads("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought")))
+    except Exception as e:
+        print("duel : vérification impossible, couverture habituelle :", e, file=sys.stderr)
+        return
+    chif = lambda t: {re.sub(r"[\s  .]", "", x) for x in re.findall(r"\d[\d\s  .,]*", t or "")} - {""}
+    source = chif(caption)
+    la, lb, ec = ((r.get(k) or "").strip() for k in ("label_a", "label_b", "ecart"))
+    ec = re.sub(r"^-", "−", ec)  # vrai signe moins à l'écran
+    refus = ("la source ne les oppose pas" if not r.get("compare") else
+             "étiquette manquante ou trop longue" if not la or not lb or max(len(la), len(lb)) > 20 else
+             "nombre absent de la source dans une étiquette" if (chif(la) | chif(lb)) - source else
+             "A ou B absent de la source" if (chif(a) | chif(b)) - source else "")
+    if refus:
+        print(f"duel écarté ({refus}) : {r.get('raison', '')}", file=sys.stderr)
+        return
+    if ec:  # l'écart doit être écrit dans la source : en chiffres, ou « quatre fois » pour « ×4 »
+        m = re.fullmatch(r"[×x]\s*(\d+)", ec)
+        mot = next((w for w, v in FOIS.items() if m and v == int(m.group(1))), None)
+        ok = len(ec) <= 8 and ((chif(ec) and not chif(ec) - source and not m) or
+                               bool(mot and re.search(rf"\b{mot}\s+fois\b", caption, re.I)) or
+                               bool(m and re.search(rf"\b{m.group(1)}\s+fois\b", caption)))
+        if not ok:
+            print(f"duel : écart « {ec} » retiré (absent de la source)", file=sys.stderr)
+            ec = ""
+    s0["duel"] = {"gauche": {"label": la, "chiffre": a}, "droite": {"label": lb, "chiffre": b}, "ecart": ec}
+    print(f"duel : {la} {a} | {lb} {b} | écart « {ec} »", file=sys.stderr)
 
 
 def _norm(s):

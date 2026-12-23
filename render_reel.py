@@ -1449,6 +1449,10 @@ def render(job, out):
         s1.update({"chiffre": fs["chiffre"], "kicker": fs["kicker"], "entite_wikipedia": ""})
         if fs["mots"] not in s1.get("phrase", "").lower():
             s1.update({"phrase": fs["phrase"], "titre": fs["titre"]})
+    for s_ in plan["scenes"]:  # vocabulaire du compte : jamais « Cisjordanie », toujours « Judée-Samarie »
+        for k_ in ("kicker", "titre", "texte", "phrase", "avant"):
+            if isinstance(s_.get(k_), str):
+                s_[k_] = re.sub(r"(?i)\bcisjordanie\b", "Judée-Samarie", re.sub(r"\bCISJORDANIE\b", "JUDÉE-SAMARIE", s_[k_]))
     scenes, ent = plan["scenes"], plan.get("entite") or {}
     phrases = [s["phrase"] for s in scenes]
 

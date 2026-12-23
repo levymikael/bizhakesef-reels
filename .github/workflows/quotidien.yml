@@ -23,7 +23,7 @@ jobs:
       PW_CHANNEL: chrome
       JOB: ${{ toJson(github.event.client_payload) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Installer Playwright (Chrome est déjà présent sur la machine)
         run: pip install -q playwright
       - name: Rédiger et rendre le carrousel

@@ -37,13 +37,13 @@ def demographie(breakdown):
 
 
 def main():
-    out = {"releve": dt.datetime.utcnow().isoformat(timespec="minutes") + "Z"}
+    out = {"releve": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
     out["compte"] = g(IG, fields="followers_count,media_count,username")
     out["audience"] = {b: demographie(b) for b in ("city", "country", "age", "gender")}
     # Abonnés en ligne par heure : l'API donne les heures du Pacifique (America/Los_Angeles), pas UTC.
     # Moyenne des jours disponibles, convertie en heure d'Israël (creux attendu vers 3-5 h du matin)
     on = g(f"{IG}/insights", metric="online_followers", period="lifetime",
-           since=int((dt.datetime.utcnow() - dt.timedelta(days=7)).timestamp()), until=int(dt.datetime.utcnow().timestamp()))
+           since=int((dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).timestamp()), until=int(dt.datetime.now(dt.timezone.utc).timestamp()))
     try:
         from zoneinfo import ZoneInfo
         cumul = {}
@@ -57,7 +57,7 @@ def main():
     except Exception as e:
         out["en_ligne"] = {"erreur": str(on.get("erreur") or e)}
     # Posts des 30 derniers jours
-    limite = dt.datetime.utcnow() - dt.timedelta(days=30)
+    limite = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(days=30)  # UTC sans fuseau, comme les dates lues plus bas
     posts = []
     for m in g(f"{IG}/media", fields="id,timestamp,media_product_type,caption", limit=60).get("data", []):
         ts = dt.datetime.strptime(m["timestamp"][:19], "%Y-%m-%dT%H:%M:%S")
@@ -96,7 +96,7 @@ def main():
         out["trials"] = trials
     # Compte, jour par jour
     jours = {}
-    debut, fin = int((dt.datetime.utcnow() - dt.timedelta(days=29)).timestamp()), int(dt.datetime.utcnow().timestamp())
+    debut, fin = int((dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=29)).timestamp()), int(dt.datetime.now(dt.timezone.utc).timestamp())
     for metric in ("reach", "follower_count"):
         d = g(f"{IG}/insights", metric=metric, period="day", since=debut, until=fin)
         for x in d.get("data", []):

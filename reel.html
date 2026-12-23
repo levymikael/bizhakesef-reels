@@ -164,7 +164,7 @@ const DATA = /*DATA*/null/*END*/;
 const STAR = `<svg viewBox="0 0 100 100"><g fill="none" stroke="#0038B8" stroke-width="3.2" stroke-linejoin="miter"><polygon points="50,8 86.4,71 13.6,71"/><polygon points="50,92 13.6,29 86.4,29"/></g></svg>`;
 const STAR_W = `<svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="miter"><polygon points="50,8 86.4,71 13.6,71"/><polygon points="50,92 13.6,29 86.4,29"/></g></svg>`;
 const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const nb = s => esc(s).replace(/ ([:;!?%€$»₪])/g, " $1").replace(/« /g, "« ");
+const nb = s => esc(s).replace(/ ([:;!?%€$»₪])/g, " $1").replace(/« /g, "« ").replace(/Judée-Samarie/g, "Judée\u2060-\u2060Samarie");  // jamais coupé au trait d'union
 // Les nombres (« 50 000 ₪ ») ne sont jamais coupés en fin de ligne : on ne coupe que sur les espaces ordinaires
 // Les noms de lieux israéliens (« Tel Aviv », « Kiryat Shmona ») ne sont pas coupés en fin de ligne
 const words = (s, cls) => nb(String(s || "").replace(/(\d) (?=\d{3}\b)/g, "$1 ").replace(/\b(Tel|Kiryat|Ramat|Petah|Petach|Rishon|Beer|Bnei|Kfar|Bat|Givat|Rosh|Maale|Ein|Nahal) (?=\S)/g, "$1\u00a0")).split(/[ \t\n]+/).filter(Boolean).map(w => `<span class="w a" data-k="${cls}">${w}</span>`).join("");

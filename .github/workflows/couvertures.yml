@@ -17,5 +17,5 @@ jobs:
       ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
       SUJETS: ${{ toJson(github.event.client_payload.sujets) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python covers_ia.py

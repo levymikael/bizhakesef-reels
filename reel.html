@@ -19,8 +19,10 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #fff; 
 .seg i { display: block; height: 100%; width: 0; background: var(--blue); }
 .brand { position: absolute; left: 60px; top: 244px; display: flex; align-items: center; gap: 16px;
          font-weight: 900; letter-spacing: .14em; font-size: 34px; color: var(--blue); }
-.brand b { width: 48px; height: 48px; border-radius: 12px; background: var(--blue); display: grid; place-items: center; }
-.brand b svg { width: 30px; height: 30px; }
+/* Logo du compte en miniature, identique à celui de la carte de fin : ₪ blanc sur rond bleu (Archivo 900), quelle que soit la série */
+.brand b { width: 52px; height: 52px; border-radius: 50%; background: #0038B8; display: grid; place-items: center;
+           font-family: 'Archivo', 'Inter', sans-serif; font-weight: 900; font-size: 36px; line-height: 1; color: #fff;
+           letter-spacing: 0; padding-bottom: 2px; box-sizing: border-box; }
 
 /* Scènes */
 .scene { position: absolute; inset: 0; display: none; }
@@ -199,7 +201,7 @@ stage.innerHTML = `
   <div class="star a" id="star">${STAR}</div>
   <div class="band" style="top:120px"></div><div class="band" style="top:1586px"></div>
   <div class="segs">${S.map(() => '<div class="seg"><i></i></div>').join("")}</div>
-  <div class="brand"><b>${STAR_W}</b>BIZHAKESEF</div>
+  <div class="brand"><b>₪</b>BIZHAKESEF</div>
   ${S.map((s, i) => sceneHTML(s, i)).join("")}
   <div class="wipe w1" id="w1"></div><div class="wipe w2" id="w2"></div><div class="wipe w3" id="w3"></div>`;
 

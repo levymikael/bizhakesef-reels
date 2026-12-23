@@ -18,7 +18,7 @@ jobs:
       MAKE_HOOK_URL: ${{ secrets.MAKE_HOOK_URL }}
       ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Préparer la commande
         env:
           PAYLOAD: ${{ toJSON(github.event.client_payload) }}

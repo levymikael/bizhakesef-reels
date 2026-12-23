@@ -17,7 +17,7 @@ jobs:
       CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
       JOB: ${{ toJSON(github.event.client_payload) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: pip install --quiet pillow
       - name: Renvoyer les photos
         run: python revoir.py

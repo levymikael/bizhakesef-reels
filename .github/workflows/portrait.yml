@@ -22,7 +22,7 @@ jobs:
       ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
       PORTRAIT: ${{ github.event.client_payload.nom }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Rédiger le portrait programmé
         run: python portrait.py
       - name: Signaler un échec

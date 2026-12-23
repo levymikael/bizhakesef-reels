@@ -26,7 +26,7 @@ jobs:
       JOB: ${{ toJSON(github.event.client_payload) }}
       PW_CHANNEL: chrome
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Installer FFmpeg et Playwright (pour la maquette)
         run: |
           pip install -q playwright imageio-ffmpeg pillow

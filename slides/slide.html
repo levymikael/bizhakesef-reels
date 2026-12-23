@@ -42,7 +42,8 @@
     [new RegExp(' ([?!:;%»])', 'g'), NB + '$1'],
     [new RegExp('« ', 'g'), '«' + NB],
     [new RegExp('([0-9]) (?=(Md|M|k)?[$€₪]|milliards?|millions?)', 'g'), '$1' + NB],
-    [new RegExp('([0-9]) (?=[0-9]{3}([^0-9]|$))', 'g'), '$1' + NB]
+    [new RegExp('([0-9]) (?=[0-9]{3}([^0-9]|$))', 'g'), '$1' + NB],
+    [new RegExp('Judée-Samarie', 'g'), 'Judée\u2060-\u2060Samarie']  // jamais coupé au trait d'union
   ];
   document.querySelectorAll('.fit, .kicker').forEach(function (el) {
     var t = el.textContent;

@@ -120,22 +120,35 @@ def relais_ia(body):
 WORKER_IA = "https://bizhakesef-bot.levymikael.workers.dev/ia"
 
 
+MODELES = []  # modèle qui a répondu à chaque appel (étape : modèle), affiché dans le journal et le résumé du montage
+
+
+def _note_modele(etape, modele, echecs):
+    MODELES.append(f"{etape} : {modele}" + (f" ({echecs} essai{'s' if echecs > 1 else ''} refusé{'s' if echecs > 1 else ''} avant)" if echecs else ""))
+    print("modèle —", MODELES[-1], file=sys.stderr, flush=True)
+
+
 def first_ok(models, body):
     import time
-    last = None
+    last, echecs = None, 0
+    etape = sys._getframe(1).f_code.co_name  # fonction appelante : analyse, verifier, choix de photo, voix…
     for attempt in range(3):
         for m in models:
             try:
-                return gemini(m, body)
+                d = gemini(m, body)
+                _note_modele(etape, m, echecs)
+                return d
             except Exception as e:  # 503 / 429 fréquents sur l'offre gratuite : on alterne et on patiente
-                last = e
+                last, echecs = e, echecs + 1
         # Texte (pas la voix) : le relais Cloudflare prend la suite si Gemini est saturé
         is_text = "AUDIO" not in body.get("generationConfig", {}).get("responseModalities", [])
         if is_text and os.environ.get("MAKE_HOOK_URL"):
             try:
-                return relais_ia(body)
+                d = relais_ia(body)
+                _note_modele(etape, "relais Cloudflare (Gemini saturé)", echecs)
+                return d
             except Exception as e:
-                last = e
+                last, echecs = e, echecs + 1
         time.sleep(5 * (attempt + 1))
     raise RuntimeError(f"Gemini indisponible : {last}")
 
@@ -1347,10 +1360,12 @@ def render(job, out):
     # enregistré dans le plan, la vidéo part à part (reel-<id>-trial) et ne touche ni au Sheet ni à la file
     variante = job.get("variante") if saved else None
     if (job.get("photo") is not None or job.get("autres") or retouche or variante) and saved:  # le plan déjà établi est repris tel quel
-        plan = {k: v for k, v in saved.items() if k in ("entite", "scenes", "retire")}
+        plan = {k: v for k, v in saved.items() if k in ("entite", "scenes", "retire", "modeles_plan")}
     else:
         actu = not info and not job.get("caption", "").lstrip().lower().startswith("le saviez-vous")
         plan = job.get("plan") or analyse(job["caption"], slides, job.get("maj", ""), actu)
+        if not job.get("plan"):  # qui a écrit et relu ce plan : gardé avec lui, jusqu'au montage après le choix de la photo
+            plan["modeles_plan"] = list(MODELES)
     if plan.get("retire"):  # slide dont le chiffre doublonnait l'accroche
         slides = [p for k, p in enumerate(slides) if k not in plan["retire"]]
         n = len(slides)
@@ -1535,7 +1550,8 @@ def render(job, out):
          "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)])
     step("son mixé, reel terminé")
     return {"duree": round(total, 1), "scenes": n, "coupes": [round(c, 2) for c in cuts],
-            "entite": ent, "photo": photo and photo.get("page"), "phrases": phrases, "plan": str(tmp / "plan.json")}
+            "entite": ent, "photo": photo and photo.get("page"), "phrases": phrases, "plan": str(tmp / "plan.json"),
+            "modeles_plan": plan.get("modeles_plan"), "modeles": MODELES}
 
 
 if __name__ == "__main__":

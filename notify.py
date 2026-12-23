@@ -61,6 +61,23 @@ def est_variante():  # version à suspense (trial reel) : vidéo à part, sans t
         return False
 
 
+def signaler_alertes():
+    """Défauts que le contrôle des nombres de render_reel.py n'a pas pu corriger (alertes.txt) : un message juste après
+    l'aperçu, qui nomme le reel, pour vérifier avant de programmer."""
+    try:
+        alertes = [l for l in open("alertes.txt", encoding="utf-8").read().splitlines() if l.strip()]
+    except OSError:
+        return
+    if not alertes:
+        return
+    try:
+        import photo_choice as PC
+        titre = json.load(open("job.json", encoding="utf-8")).get("titre", "")
+        PC.send_text(f"⚠️ Reel « {titre} » : à vérifier avant de le programmer\n" + "\n".join("• " + a for a in alertes[:6]))
+    except Exception as e:
+        print("alertes non envoyées :", e)
+
+
 if __name__ == "__main__":
     job_id = sys.argv[1]
     trial = est_variante()
@@ -70,3 +87,4 @@ if __name__ == "__main__":
         url = upload_video(sys.argv[2], f"reel-{job_id}" + ("-trial" if trial else ""))
         print("vidéo :", url)
         tell_make(f"{'TRIAL' if trial else 'REEL'}|{job_id}|{url}")
+        signaler_alertes()

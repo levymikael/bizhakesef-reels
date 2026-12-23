@@ -19,7 +19,7 @@ jobs:
       JOB_ID: ${{ github.event.client_payload.id }}
       PW_CHANNEL: chrome
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Installer Playwright (Chrome est déjà présent sur la machine)
         run: pip install -q playwright pillow
       - name: Préparer la commande

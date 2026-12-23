@@ -18,6 +18,6 @@ jobs:
       CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
       JOB: ${{ toJSON(github.event.client_payload) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Publier la story
         run: python story.py

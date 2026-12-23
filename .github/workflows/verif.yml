@@ -15,6 +15,6 @@ jobs:
       ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
       JOB: ${{ toJSON(github.event.client_payload) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Vérifier la dernière publication
         run: python verif_publication.py

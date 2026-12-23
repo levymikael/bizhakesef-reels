@@ -24,7 +24,11 @@ def main():
         PC.send_text(f"🤷 Je ne retrouve pas les photos proposées pour « {titre} ». Touche « 🔁 Autres photos » dans « ⏳ En attente » ou envoie la tienne.")
         return
     question = f"🧩 Montage {m['etape'] + 1}/{len(m['acteurs'])} : quelle image pour {m['acteurs'][m['etape']]['nom']} ?" if m else None
-    PC.send_choice(jid, titre, cands, question=question, sans_montage=bool(m))
+    # À partir de la 2e case, PH4 retire seulement cet acteur du montage (« ⏭ Sans … ») : les images choisies restent
+    passer = m["acteurs"][m["etape"]]["nom"] if m and m["etape"] else ""
+    if passer and question:
+        question += f"\n« ⏭ Sans {passer} » garde les images déjà choisies."
+    PC.send_choice(jid, titre, cands, question=question, sans_montage=bool(m), passer=passer)
     print(len(cands), "photos renvoyées")
 
 

@@ -21,7 +21,7 @@ jobs:
       MAKE_HOOK_URL: ${{ secrets.MAKE_HOOK_URL }}
       ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Choisir un sujet et rédiger le carrousel
         run: python saviez_vous.py
       - name: Signaler un échec

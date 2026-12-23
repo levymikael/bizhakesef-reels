@@ -21,7 +21,7 @@ jobs:
       ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
       PW_CHANNEL: chrome
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Installer Playwright (Chrome est déjà présent sur la machine)
         run: pip install -q playwright
       - name: Aperçu sur Telegram (sans publication)

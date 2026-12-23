@@ -110,10 +110,12 @@ def telecharger(c):
     raise err or RuntimeError("image vide : " + c["url"])
 
 
-def send_choice(job_id, titre, cands, question=None, sans_montage=False, debut=0):
+def send_choice(job_id, titre, cands, question=None, sans_montage=False, debut=0, passer=""):
     """Envoie les photos candidates (album numéroté) puis les boutons de choix.
     question : texte à la place de la question habituelle ; sans_montage : bouton « Pas de montage » (PH4) ;
-    debut : nombre de photos déjà proposées avant celles-ci (la numérotation continue)."""
+    debut : nombre de photos déjà proposées avant celles-ci (la numérotation continue) ;
+    passer : à partir de la 2e case d'un montage, le bouton PH4 devient « ⏭ Sans <acteur> » : les images déjà
+    choisies sont gardées (reel HOT du 21/12/2026 : « Pas de montage » à la 3e case avait effacé la photo de Drahi)."""
     chat = os.environ["ADMIN_CHAT_ID"].strip()
     media, files = [], {}
     for i, c in enumerate(cands):
@@ -132,7 +134,7 @@ def send_choice(job_id, titre, cands, question=None, sans_montage=False, debut=0
     nums = [{"text": f"{n}", "callback_data": f"PH{n}|{job_id}"} for n in (c.get("num") or debut + i + 1 for i, c in enumerate(cands))]
     autres = [{"text": "🔁 Autres photos", "callback_data": f"PHX|{job_id}"}, {"text": "📷 Ma photo", "callback_data": f"RPHO|{job_id}"}]
     if sans_montage:
-        autres.append({"text": "🖼 Pas de montage", "callback_data": f"PH4|{job_id}"})
+        autres.append({"text": f"⏭ Sans {passer}" if passer else "🖼 Pas de montage", "callback_data": f"PH4|{job_id}"})
     else:  # aucune photo ne plaît : couverture graphique aux couleurs du compte
         autres.append({"text": "🎨 Sans photo", "callback_data": f"PH0|{job_id}"})
     kb = {"inline_keyboard": [nums[:5]] + ([nums[5:]] if nums[5:] else []) + [autres]}

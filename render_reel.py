@@ -32,6 +32,13 @@ LEAD = 0.15        # la voix démarre presque immédiatement (accroche)
 TAIL = 0.9
 MUSIC_VOL = 0.5    # fond musical, atténué automatiquement quand la voix parle
 UA = {"User-Agent": "BizhakesefReel/1.0 (https://github.com/levymikael/bizhakesef-reels)"}
+NAV = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"}
+
+
+def _url_sure(u):
+    """Adresse utilisable telle quelle : espaces et caractères non ASCII encodés (« URL can't contain control
+    characters » sur des photos de presse dont le nom de fichier contient des espaces), le reste inchangé."""
+    return urllib.parse.quote(u or "", safe="%/:=&?~#+!$,;'@()*[]")
 
 PROMPT = """Tu prépares un reel Instagram de @bizhakesef, un média d'information en français sur l'économie israélienne.
 Les {N} images jointes sont les slides du carrousel, dans l'ordre. Le reel aura exactement {N} scènes : la scène n°k reprend la slide n°k.
@@ -238,20 +245,38 @@ def analyse(caption, slides, maj="", actu=False):
     ent = out.get("entite") or {}
     nom = (ent.get("nom") or "").strip() if actu and ent.get("type") in ("entreprise", "personne", "institution") else ""
     shorten(sc, relire=actu, nom=nom)
-    if nom and sc[0].get("titre") and not _cite(nom, sc[0]["titre"]):  # secours : le nom en tête du titre
+    if NOMMER_COUVERTURE and nom and sc[0].get("titre") and not _cite(nom, sc[0]["titre"]):  # secours : le nom en tête du titre
         t = sc[0]["titre"]
         sc[0]["titre"] = f"{nom} : {t[0].lower()}{t[1:]}"
-    if actu:
-        verifier(sc, caption, nom)
-        if sc and sc[0].get("avant") and sc[0].get("chiffre") and _duel_actif():
-            duel_couverture(sc[0], caption)
+    # Relecture par le modèle le plus fiable pour toutes les séries : les portraits n'en avaient pas, et le reel
+    # Waldman (23/12/2026) affichait « Eyal Waldman perçoit 6,9 Md$ », le prix payé par Nvidia pour Mellanox
+    verifier(sc, caption, nom)
+    out["alertes"] = controler(sc, caption, nom)
+    if actu and sc and sc[0].get("avant") and sc[0].get("chiffre") and _duel_actif():
+        duel_couverture(sc[0], caption)
     return out
+
+
+# Obligation de nommer la société ou la personne dans le titre et la voix de la couverture (réécriture par l'IA, puis
+# « Nom : … » en secours). Inactive de fait depuis des semaines (_cite répondait toujours oui, voir _mots) : les
+# couvertures récentes décrivent souvent un acteur peu connu sans le nommer (Esh, Histadrut), comme demandé pour Esh
+# le 21/12, et le sur-titre affiche déjà le nom. La réactiver serait un changement éditorial : à décider avec l'utilisateur.
+NOMMER_COUVERTURE = False
+
+
+def _nom_perdu(nom, avant, apres):
+    """Une réécriture de la couverture retire-t-elle un nom qui y était ? (seul cas refusé quand NOMMER_COUVERTURE est faux)"""
+    if not nom:
+        return False
+    if NOMMER_COUVERTURE:
+        return not (_cite(nom, apres.get("titre")) and _cite(nom, apres.get("phrase")))
+    return any(_cite(nom, avant.get(k)) and not _cite(nom, apres.get(k)) for k in ("titre", "phrase"))
 
 
 def _cite(nom, texte):
     """Le texte nomme-t-il la société ou la personne (au moins le premier mot significatif de son nom) ?"""
-    mots = [m for m in _norm(nom) if len(m) > 1] or _norm(nom)
-    return bool(mots) and mots[0] in _norm(texte)
+    mots = [m for m in _mots(nom) if len(m) > 1] or _mots(nom)
+    return bool(mots) and mots[0] in _mots(texte)
 
 
 LIMITS = {"titre": 50, "texte": 85, "kicker": 22}
@@ -264,7 +289,7 @@ def shorten(scenes, relire=False, nom=""):
     todo = [{"i": i, "champ": k, "max": m, "texte": s[k]} for i, s in enumerate(scenes)
             for k, m in LIMITS.items()
             if len(s.get(k, "")) > m or (relire and k == "titre" and s.get(k) and i < len(scenes) - 1)]
-    if nom and scenes:  # la couverture nomme le sujet : sans le nom, le spectateur ne sait pas de qui on parle
+    if NOMMER_COUVERTURE and nom and scenes:  # la couverture nomme le sujet : sans le nom, le spectateur ne sait pas de qui on parle
         for k, m in (("titre", LIMITS["titre"]), ("phrase", 70)):
             if scenes[0].get(k) and not _cite(nom, scenes[0][k]):
                 todo = [t for t in todo if not (t["i"] == 0 and t["champ"] == k)]
@@ -321,6 +346,256 @@ def _remplace(s, champ, neuf, garde_nombres=True):
     s[champ] = neuf
 
 
+# ---------- Lecture des nombres (contrôle du 23/12/2026) ----------
+# Un nombre écrit en chiffres : groupes de milliers séparés par une espace ou un point, décimale après une virgule
+# collée (« 84 580 », « 6,7 ») ; « 2027, 84 580 » donne bien deux nombres.
+_CHIF = r"\d+(?:[ \u00a0\u202f.]\d{3})*(?:,\d+)?"
+
+
+def _chif_set(t):
+    """Nombres écrits en chiffres d'un texte, séparateurs de milliers retirés (« 84 580 » → « 84580 »)."""
+    return {re.sub(r"[ \u00a0\u202f.]", "", x) for x in re.findall(_CHIF, t or "")} - {""}
+
+
+_UNITES = {"zéro": 0, "zero": 0, "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7,
+           "huit": 8, "neuf": 9, "dix": 10, "onze": 11, "douze": 12, "treize": 13, "quatorze": 14, "quinze": 15,
+           "seize": 16, "vingt": 20, "vingts": 20, "trente": 30, "quarante": 40, "cinquante": 50, "soixante": 60}
+_ORDINAUX = {"deuxième": 2, "troisième": 3, "quatrième": 4, "cinquième": 5, "sixième": 6, "septième": 7, "huitième": 8,
+             "neuvième": 9, "dixième": 10, "onzième": 11, "douzième": 12, "treizième": 13, "quatorzième": 14,
+             "quinzième": 15, "seizième": 16, "vingtième": 20, "trentième": 30, "quarantième": 40, "cinquantième": 50,
+             "soixantième": 60, "centième": 100}
+_ECHELLES = {"mille": 1e3, "million": 1e6, "millions": 1e6, "milliard": 1e9, "milliards": 1e9}
+# Après un petit nombre (moins de 10), ces mots en font une mesure (« six mois ») ; sinon c'est un simple
+# déterminant (« les deux banques »), qui ne se compare pas au chiffre affiché
+_MESURES = {"mois", "an", "ans", "année", "années", "jour", "jours", "semaine", "semaines", "heure", "heures", "point",
+            "points", "fois", "shekel", "shekels", "dollar", "dollars", "euro", "euros", "mètres", "kilomètres",
+            "tonnes", "litres", "trimestre", "trimestres", "place", "rang", "étoiles"}
+_MONNAIES = {"shekel": "₪", "shekels": "₪", "dollar": "$", "dollars": "$", "euro": "€", "euros": "€"}
+_MOT = re.compile(r"[a-zà-öø-ÿœ]+|" + _CHIF + r"|%", re.I)
+
+
+def _mot(w):
+    return w.lower().replace("ieme", "ième")  # « sixieme » (texte sans accents d'un modèle faible)
+
+
+def _est_nombre(w):
+    w = _mot(w)
+    return w in _UNITES or w in ("cent", "cents") or w in _ECHELLES or w in _ORDINAUX
+
+
+def _valeur(mots):
+    """Valeur d'une suite de mots-nombres et sa mantisse avant l'échelle : « quatre vingt seize » → (96, 96),
+    « six virgule neuf milliards » → (6,9e9, 6,9), « mille neuf cent quatre vingt neuf » → (1989, 1989)."""
+    grand, total, cur, ech, k = 0.0, 0.0, 0.0, None, 0
+    while k < len(mots):
+        w = _mot(mots[k])
+        if w == "virgule":
+            dec, k = [], k + 1
+            while k < len(mots) and _mot(mots[k]) not in _ECHELLES and mots[k] not in ("et", "virgule"):
+                dec.append(_mot(mots[k]))
+                k += 1
+            if dec and all(_UNITES.get(x, 99) < 10 for x in dec):  # « zéro cinq » → ,05
+                chiffres = "".join(str(_UNITES[x]) for x in dec)
+            else:
+                chiffres = str(int(_valeur(dec)[0])) if dec else ""
+            if chiffres:
+                cur += float("0." + chiffres)
+            continue
+        if w in ("million", "millions", "milliard", "milliards"):
+            grand += ((total + cur) or 1) * _ECHELLES[w]
+            ech = ech or _ECHELLES[w]
+            total = cur = 0.0
+        elif w == "mille":
+            total += (cur or 1) * 1000
+            cur = 0.0
+        elif w in ("cent", "cents", "centième"):
+            cur = (cur or 1) * 100
+        elif w in ("vingt", "vingts", "vingtième") and int(cur) % 100 == 4:  # quatre-vingt(s)
+            cur += 76
+        elif w in _UNITES:
+            cur += _UNITES[w]
+        elif w in _ORDINAUX:
+            cur += _ORDINAUX[w]
+        elif w in ("demi", "demie"):
+            cur += 0.5 if not grand else 0
+            grand += 0.5 * (ech or 0)
+        k += 1
+    val = grand + total + cur
+    return val, (val / ech if ech else val)
+
+
+def _nombres_parles(t):
+    """Nombres d'un texte, dits en toutes lettres ou écrits en chiffres. Chacun : v (valeur), m (mantisse avant
+    l'échelle : 6,9 pour « six virgule neuf milliards »), txt (extrait) et compte. compte est faux pour une année,
+    pour « un », « une » ou « neuf » isolés (article, adjectif) et pour un petit nombre sans unité de mesure
+    (« les deux banques ») : ceux-là ne se comparent pas au chiffre affiché."""
+    t = t or ""
+    j = [(m.group(0), m.start(), m.end()) for m in _MOT.finditer(t)]
+    out, i = [], 0
+    while i < len(j):
+        w = _mot(j[i][0])
+        if w[0].isdigit():
+            v = float(re.sub(r"[ \u00a0\u202f.]", "", w).replace(",", "."))
+            k, m_ = i + 1, v
+            if k < len(j) and _mot(j[k][0]) in _ECHELLES:
+                v, k = v * _ECHELLES[_mot(j[k][0])], k + 1
+            mots, debut = [w], i
+        elif _est_nombre(w):
+            k, mots, debut = i, [], i
+            while k < len(j):
+                x = _mot(j[k][0])
+                if _est_nombre(x):
+                    mots.append(x)
+                elif x in ("et", "virgule") and mots and k + 1 < len(j) and (
+                        _est_nombre(j[k + 1][0]) or _mot(j[k + 1][0]) in ("demi", "demie")):
+                    mots.append(x)
+                elif x in ("demi", "demie") and mots and mots[-1] == "et":
+                    mots.append(x)
+                else:
+                    break
+                k += 1
+            v, m_ = _valeur(mots)
+        else:
+            i += 1
+            continue
+        suite = _mot(j[k][0]) if k < len(j) else ""
+        suite2 = _mot(j[k + 1][0]) if k + 1 < len(j) else ""
+        fin = j[k - 1][2]
+        pourcent = suite == "%" or (suite == "pour" and suite2 == "cent")
+        if pourcent:
+            fin, k = j[k + (0 if suite == "%" else 1)][2], k + (1 if suite == "%" else 2)
+        elif suite in _MONNAIES and k + 1 < len(j) and _est_nombre(j[k + 1][0]) and not any(x in _ECHELLES for x in mots):
+            # « trois shekels quarante » : 3,40 ₪
+            k2, cts = k + 1, []
+            while k2 < len(j) and _est_nombre(j[k2][0]) and _mot(j[k2][0]) not in _ECHELLES:
+                cts.append(_mot(j[k2][0]))
+                k2 += 1
+            c_ = _valeur(cts)[0]
+            if 0 < c_ < 100:
+                v = m_ = v + c_ / 100
+                fin, k = j[k2 - 1][2], k2
+        noyau = [x for x in mots if x not in ("et", "virgule", "demi", "demie")]
+        mesure = pourcent or suite in _MESURES or (suite in ("de", "d") and suite2 in _MONNAIES) or "virgule" in mots \
+            or any(_mot(x) in ("million", "millions", "milliard", "milliards") for x in mots) or (w[0].isdigit() and "," in w)
+        ordinal = any(_mot(x) in _ORDINAUX for x in mots)
+        annee = v == int(v) and 1900 <= v <= 2100 and not mesure
+        compte = not (annee or (len(noyau) == 1 and noyau[0] in ("un", "une", "neuf") and not pourcent)
+                      or (v < 10 and not mesure and not ordinal))
+        out.append({"v": v, "m": m_, "txt": t[j[debut][1]:fin], "compte": compte})
+        i = max(k, i + 1)
+    return out
+
+
+def _affiches(*textes):
+    """Valeurs des nombres affichés (« 6,9 Md$ » → 6,9 et 6,9e9 ; « 3e → 6e » → 3 et 6 ; « 1er juillet 2027 » → 1 et 2027)."""
+    vals = set()
+    for c in textes:
+        for m in re.finditer("(" + _CHIF + r")\s*(Mds?|M|k|milliards?|millions?|mille)?", c or ""):
+            v = float(re.sub(r"[ \u00a0\u202f.]", "", m.group(1)).replace(",", "."))
+            vals.add(v)
+            e = m.group(2) or ""
+            if e:
+                vals.add(v * (1e9 if e.startswith(("Md", "milliard")) else 1e6 if e.startswith(("M", "million")) else 1e3))
+    return vals
+
+
+def _dans(n, vals):
+    return any(abs(x - y) <= 1e-6 * max(1.0, abs(y)) for x in (n["v"], n["m"]) for y in vals)
+
+
+def _fmt_nombre(x):
+    if abs(x - round(x)) < 1e-9:
+        return f"{int(round(x)):,}".replace(",", " ")
+    return f"{x:.6f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def _en_chiffres(t):
+    """Nombres écrits en lettres à l'écran remis en chiffres, comme le veut la charte (« soixante-dix pour cent » →
+    « 70 % », « dix milliards de shekels » → « 10 Md₪ », « deux cents ingénieurs » → « 200 ingénieurs »). Seules les
+    formes sans ambiguïté changent : plusieurs mots-nombres, ou un mot suivi d'une échelle ou de « pour cent » ;
+    jamais « un », « neuf » ni un ordinal (« sixième » reste en lettres)."""
+    if not t:
+        return t
+    j = [(m.group(0), m.start(), m.end()) for m in _MOT.finditer(t)]
+    morceaux, pos, i = [], 0, 0
+    while i < len(j):
+        if not _est_nombre(j[i][0]) or _mot(j[i][0]) in _ORDINAUX:
+            i += 1
+            continue
+        k, mots = i, []
+        while k < len(j):
+            x = _mot(j[k][0])
+            if _est_nombre(x) and x not in _ORDINAUX:
+                mots.append(x)
+            elif x in ("et", "virgule") and mots and k + 1 < len(j) and _est_nombre(j[k + 1][0]):
+                mots.append(x)
+            else:
+                break
+            k += 1
+        debut, fin = j[i][1], j[k - 1][2]
+        suite = _mot(j[k][0]) if k < len(j) else ""
+        suite2 = _mot(j[k + 1][0]) if k + 1 < len(j) else ""
+        noyau = [x for x in mots if x not in ("et", "virgule")]
+        ech = [x for x in mots if x in ("million", "millions", "milliard", "milliards")]
+        pourcent = suite == "pour" and suite2 == "cent"
+        if (re.search(r"[^\s\-a-zà-öø-ÿœ]", t[debut:fin], re.I) or (len(noyau) < 2 and not pourcent)
+                or (len(noyau) == 1 and noyau[0] in ("un", "une", "neuf"))):
+            i = k
+            continue
+        v, m_ = _valeur(mots)
+        if pourcent:
+            neuf, fin = _fmt_nombre(v) + " %", j[k + 1][2]
+        elif ech and suite in ("de", "d") and suite2 in _MONNAIES:
+            neuf, fin = _fmt_nombre(m_) + (" Md" if ech[0].startswith("milliard") else " M") + _MONNAIES[suite2], j[k + 1][2]
+        elif ech:  # « 10 milliards d'actifs » : l'échelle reste en toutes lettres
+            neuf = _fmt_nombre(m_) + " " + t[j[k - 1][1]:fin] if mots[-1] in ech else _fmt_nombre(v)
+        elif suite in _MONNAIES:
+            neuf, fin = _fmt_nombre(v) + " " + _MONNAIES[suite], j[k][2]
+        else:
+            neuf = _fmt_nombre(v)
+        morceaux += [t[pos:debut], neuf]
+        pos = fin
+        i = max(k, i + 1)
+        while i < len(j) and j[i][1] < pos:
+            i += 1
+    return "".join(morceaux) + t[pos:]
+
+
+# Mots que l'on trouve sans leurs accents dans les textes d'un modèle faible (reel The Economist, 22/12/2026 :
+# « Israel glisse a la sixieme place »). Corrigés seulement dans un texte qui n'a AUCUNE lettre accentuée, et
+# seulement quand la forme sans accent n'existe pas en français (« marche », « a », « ou » ne sont pas touchés).
+def _sans_accents(t):
+    return unicodedata.normalize("NFD", t or "").encode("ascii", "ignore").decode()
+
+
+_ACCENTS = {_sans_accents(w).lower(): w for w in """
+    économie économies économique économiques actualité actualités Israël intérieur extérieur deuxième troisième
+    quatrième cinquième sixième septième huitième neuvième dixième première dernière premières dernières année années
+    société sociétés électricité sécurité santé activité activités rentabilité liquidité productivité majorité
+    déficit déficits bénéfice bénéfices résultat résultats crédit crédits dépense dépenses réforme réformes prévision
+    prévisions prévu prévue prévus prévues déjà après très région régions réseau réseaux récession intérêt intérêts
+    opérateur opérateurs opération opérations négociation négociations développement ministère créanciers employés
+    salariés début décision décisions départ téléphonie télévision énergie stratégie système problème modèle
+    numéro catégorie épargne Jérusalem Haïfa Néguev chômage contrôle février décembre août été étude études étranger
+    étrangers étrangère étrangères également général générale généraux immédiatement numérique spécialistes
+    spécial spéciale près désormais être même mêmes règle règles""".split()}
+
+
+def _accents(t):
+    if not t or re.search(r"[À-ÿ]", t) or len(t.split()) < 3:
+        return t
+    def rep(m):
+        w = m.group(0)
+        if w.lower() == "israel" and (re.match(r"\s+[A-Z]", t[m.end():]) or re.search(r"\bof\s+$", t[:m.start()])):
+            return w  # « Bank of Israel », « Israel Discount Bank »
+        a = _ACCENTS.get(w.lower())
+        if not a:
+            return w
+        return a if a[0].isupper() else (a[0].upper() + a[1:] if w[0].isupper() else a)
+    t = re.sub(r"[A-Za-z]+", rep, t)
+    return re.sub(r"\bEtats-Unis\b", "États-Unis", re.sub(r"\betats-unis\b", "États-Unis", t, flags=re.I))
+
+
 VERIF_TEXTES = {"type": "object", "required": ["scenes"], "properties": {"scenes": {"type": "array", "items": {
     "type": "object", "required": ["i", "titre", "texte", "phrase"], "properties": {
         "i": {"type": "integer"}, "titre": {"type": "string"}, "texte": {"type": "string"}, "phrase": {"type": "string"}}}}}}
@@ -373,7 +648,7 @@ def verifier(scenes, caption, nom=""):
     except Exception as e:
         print("vérification des textes impossible :", e, file=sys.stderr)
         return
-    chif = lambda t: {re.sub(r"[\s  .]", "", x) for x in re.findall(r"\d[\d\s  .,]*", t or "")} - {""}
+    chif = _chif_set
     permis = chif(caption) | {c for s in scenes for c in chif(s.get("chiffre"))}
     for r in out.get("scenes", []):
         i = r.get("i")
@@ -386,7 +661,7 @@ def verifier(scenes, caption, nom=""):
         if intrus:
             print(f"vérification : scène {i} écartée (nombres absents de la source : {intrus})", file=sys.stderr)
             continue
-        if nom and i == 0 and not (_cite(nom, neuf["titre"]) and _cite(nom, neuf["phrase"])):
+        if i == 0 and _nom_perdu(nom, scenes[0], neuf):
             print("vérification : couverture écartée (le nom n'y est plus)", file=sys.stderr)
             continue
         if len(neuf["titre"]) > LIMITS["titre"] + 10:
@@ -409,6 +684,135 @@ def _clean(scenes):
         t = s.get("texte", "")
         if len(t) > LIMITS["texte"] + 25 or len(_norm(t)) <= 3 or _norm(t) == _norm(s.get("chiffre", "")):
             s["texte"] = ""
+
+
+# ---------- Contrôle des nombres, sans IA (ajouté le 23/12/2026) ----------
+# Erreurs passées entre les mailles le 22-23/12 : « six pour cent » dit sur un 6,7 % affiché (The Economist),
+# « six mois » sur « 1er juillet 2027 » (stationnement), un titre sur 84 580 logements sous un −0,7 % et une voix
+# sur les 10 Md₪ de Sigma sous « 688 ₪ » (appartements), des nombres en lettres à l'écran (HOT). Ce contrôle les
+# repère, fait corriger les scènes fautives une fois par le modèle le plus fiable, et signale sur Telegram ce qui reste.
+FIN_PHRASE = "Suivez Bizhakesef pour l'actualité économique d'Israël."
+
+
+def _defauts(s, i, source):
+    """Défauts mécaniques d'une scène (hors scène de fin), chacun (type, message pour Telegram)."""
+    d, c = [], (s.get("chiffre") or "").strip()
+    aff = _affiches(c, s.get("avant"))
+    ecran = aff | _affiches(s.get("titre"), s.get("texte"))
+    # La voix peut dire la somme ou l'écart de deux nombres affichés (« dont cent » pour 20 à Gaza et 80 à Rawabi)
+    hors_annees = [x for x in ecran if not (x == int(x) and 1900 <= x <= 2100)]
+    ecran = ecran | {x + y for x in hors_annees for y in hors_annees if x != y} | {abs(x - y) for x in hors_annees for y in hors_annees if x != y}
+    dits = [n for n in _nombres_parles(s.get("phrase")) if n["compte"]]
+    if aff:
+        autres = [n for n in dits if not _dans(n, ecran)]
+        if autres:
+            d.append(("voix", f"la voix dit « {autres[0]['txt']} », l'écran affiche {c}"))
+        if i > 0:  # le titre parle d'un autre nombre, et ni lui ni la voix ne disent celui qui s'affiche en grand
+            au_titre = [n for n in _nombres_parles(s.get("titre")) if n["compte"]]
+            if au_titre and not any(_dans(n, aff) for n in au_titre + dits):
+                d.append(("titre", f"le titre parle de {au_titre[0]['txt']}, l'écran affiche {c}"))
+    else:
+        inventes = [n for n in dits if not _dans(n, source | ecran)]
+        if inventes:
+            d.append(("source", f"la voix dit « {inventes[0]['txt']} », nombre absent de la source"))
+    if re.fullmatch(r"[+\-−~≈]?\s*\d+,\d+", c):
+        d.append(("unite", f"le chiffre « {c} » s'affiche sans unité"))
+    return d
+
+
+CORR_TEXTES = {"type": "object", "required": ["scenes"], "properties": {"scenes": {"type": "array", "items": {
+    "type": "object", "required": ["i", "chiffre", "titre", "texte", "phrase"], "properties": {
+        "i": {"type": "integer"}, "chiffre": {"type": "string"}, "titre": {"type": "string"},
+        "texte": {"type": "string"}, "phrase": {"type": "string"}}}}}}
+
+
+def _corriger(scenes, caption, nom, fautes, source):
+    """Une seule demande, au modèle le plus fiable, pour les scènes fautives ; une correction n'est gardée que si
+    elle passe le contrôle et n'apporte aucun nombre absent de la source."""
+    sc = [{"i": i, "chiffre": scenes[i].get("chiffre", ""), "titre": scenes[i].get("titre", ""),
+           "texte": scenes[i].get("texte", ""), "phrase": scenes[i].get("phrase", ""),
+           "probleme": " ; ".join(m for _, m in d)} for i, d in fautes.items()]
+    prompt = (
+        "Tu es secrétaire de rédaction d'un média d'information économique en français. Dans chaque scène d'un reel "
+        "ci-dessous, le chiffre affiché en grand (`chiffre`), le `titre` et la `phrase` de voix off ne disent pas la "
+        "même chose : le défaut est décrit dans `probleme`. Corrige chaque scène d'après la SOURCE, de l'une de ces deux "
+        "façons : soit le titre et la phrase disent ce que représente le chiffre affiché, selon la source ; soit, si la "
+        "scène parle d'un autre fait de la source, le `chiffre` devient le nombre de ce fait, écrit comme à l'écran "
+        "(« 84 580 », « 6,7 % », « 10 Md₪ »). La `phrase` dit les nombres en toutes lettres, exactement ceux de "
+        "l'écran (6,7 % se dit « six virgule sept pour cent », jamais « six pour cent ») et aucun autre nombre. Aucun "
+        "fait, nombre ni qualificatif absent de la source ; qui fait quoi, qui gagne, qui paie : comme dans la source. "
+        "Le `titre` est une phrase complète (sujet et verbe conjugué) de 50 caractères au plus, nombres en chiffres, "
+        "sans point final ; le `texte` (85 caractères au plus) apporte un fait de plus de la source sans répéter le titre "
+        "ni le chiffre, ou vaut \"\" ; la `phrase` est une phrase française complète et naturelle de 6 à 12 mots, avec "
+        "son complément (« Le ministère reporte la réforme au premier juillet deux mille vingt-sept »). Ton neutre de "
+        "journal, français correct. "
+        + (f"La scène 0 garde son chiffre, son titre et sa phrase nomment « {nom} » et son titre ne répète pas le chiffre. "
+           if nom else "La scène 0 garde son chiffre et son titre ne le répète pas. ")
+        + "Renvoie chaque scène, corrigée.\n\nSOURCE :\n" + caption[:2500]
+        + "\n\nSCÈNES :\n" + json.dumps(sc, ensure_ascii=False))
+    try:
+        d = first_ok(RANK_MODELS, {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {
+            "responseMimeType": "application/json", "responseJsonSchema": CORR_TEXTES}})
+        out = json.loads("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought")))
+    except Exception as e:
+        print("contrôle : correction impossible :", e, file=sys.stderr)
+        return
+    src_chif = _chif_set(caption)
+    permis = src_chif | {c for s in scenes for c in _chif_set(s.get("chiffre"))}
+    for r in out.get("scenes", []):
+        i = r.get("i")
+        if i not in fautes:
+            continue
+        neuf = {k: (r.get(k) or "").strip() for k in ("chiffre", "titre", "texte", "phrase")}
+        if not (neuf["titre"] and neuf["phrase"]):
+            continue
+        if i == 0 or not neuf["chiffre"]:  # la couverture garde le chiffre de l'accroche validée
+            neuf["chiffre"] = scenes[i].get("chiffre", "")
+        neuf["titre"], neuf["texte"] = _en_chiffres(neuf["titre"]).rstrip(". "), _en_chiffres(neuf["texte"])
+        if _norm(neuf["texte"]) and (_norm(neuf["texte"]) in _norm(neuf["titre"]) or _norm(neuf["titre"]) in _norm(neuf["texte"])):
+            neuf["texte"] = ""  # un texte qui redit le titre ne sert à rien
+        essai = {**scenes[i], **neuf}
+        if neuf["chiffre"] != scenes[i].get("chiffre", ""):
+            essai["avant"] = ""
+        pourquoi = ("chiffre absent de la source" if neuf["chiffre"] != scenes[i].get("chiffre", "")
+                    and not _chif_set(neuf["chiffre"]) <= src_chif else
+                    "nombre absent de la source" if (_chif_set(neuf["titre"]) | _chif_set(neuf["texte"])) - permis
+                    - _chif_set(neuf["chiffre"]) else
+                    "le nom n'y est plus" if i == 0 and _nom_perdu(nom, scenes[0], neuf) else
+                    "titre trop long" if len(neuf["titre"]) > LIMITS["titre"] + 10 else
+                    "défaut toujours là" if any(t in ("voix", "titre", "source") for t, _ in _defauts(essai, i, source)) else "")
+        if pourquoi:
+            print(f"contrôle : correction de la scène {i} écartée ({pourquoi}) : {neuf}", file=sys.stderr)
+            continue
+        scenes[i].update(essai)
+        print(f"contrôle : scène {i} corrigée : {neuf['chiffre']} | {neuf['titre']} | {neuf['phrase']}", file=sys.stderr)
+
+
+def controler(scenes, caption, nom="", corriger=True):
+    """Dernier garde-fou, sans IA : nombres en lettres à l'écran remis en chiffres, accents rétablis dans un texte qui
+    n'en a aucun, phrase de fin exacte, puis contrôle des nombres scène par scène. corriger=False (plan repris pour une
+    retouche) : rien n'est réécrit par l'IA. Renvoie les alertes restantes, une ligne par scène, pour Telegram."""
+    if len(scenes) < 2:
+        return []
+    if _sans_accents(scenes[-1].get("phrase", "")).lower().strip(" .") == _sans_accents(FIN_PHRASE).lower().strip(" ."):
+        scenes[-1]["phrase"] = FIN_PHRASE
+    for s in scenes[:-1]:
+        for k in ("titre", "texte"):
+            if s.get(k):
+                s[k] = _en_chiffres(s[k])
+        for k in ("titre", "texte", "phrase"):
+            if s.get(k):
+                s[k] = _accents(s[k])
+    source = _affiches(caption)
+    fautes = {i: d for i, s in enumerate(scenes[:-1]) if (d := _defauts(s, i, source))}
+    a_corriger = {i: d for i, d in fautes.items() if any(t in ("voix", "titre", "source") for t, _ in d)}
+    if a_corriger and corriger:
+        _corriger(scenes, caption, nom, a_corriger, source)
+        fautes = {i: d for i, s in enumerate(scenes[:-1]) if (d := _defauts(s, i, source))}
+    alertes = [f"scène {i + 1} : " + " ; ".join(m for _, m in d) for i, d in fautes.items()]
+    for a in alertes:
+        print("contrôle :", a, file=sys.stderr)
+    return alertes
 
 
 # ---------- Template DUEL (préparé le 22/12/2026, actif à partir du 31/12/2026) ----------
@@ -499,7 +903,10 @@ def duel_couverture(s0, caption):
     print(f"duel : {la} {a} | {lb} {b} | écart « {ec} »", file=sys.stderr)
 
 
-def _norm(s):
+def _mots(s):
+    """Mots d'un texte, sans accents ni majuscules. S'appelait aussi _norm, mais le _norm de la banque d'images (plus bas,
+    une chaîne) l'écrasait : _cite répondait toujours oui et la règle « la couverture nomme le sujet » ne jouait plus
+    (corrigé le 23/12/2026). _norm reste la version chaîne, dont dépendent les autres appels."""
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
     return re.findall(r"[a-z0-9]+", s)
 
@@ -902,13 +1309,21 @@ def cover_candidates(ent, contexte, k=4, exclure=(), autres=False, force=False):
     cands = [c for c in list({fkey(c["url"]): c for c in reversed(cands)}.values())[::-1] if fkey(c["url"]) not in vus][:18]
 
     def dl(c):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(c["url"], headers=UA), timeout=15) as r:
-                data = r.read()
-            if len(data) > 3000 and (data[:3] == b"\xff\xd8\xff" or data[:4] == b"\x89PNG"):
-                return {**c, "data": data, "mime": "image/png" if data[:4] == b"\x89PNG" else "image/jpeg"}
-        except Exception as e:
-            print("photo : téléchargement impossible :", c["url"][:80], e, file=sys.stderr)
+        # Les sites de presse refusent souvent les serveurs GitHub (18 refus 403 en 7 jours) : 2e essai en navigateur.
+        # Pas pour Wikimedia, dont la règle impose un User-Agent identifiable (ses 429 viennent du débit, pas du nom).
+        u = _url_sure(c["url"])
+        for h in (UA, NAV):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=15) as r:
+                    data = r.read()
+                if len(data) > 3000 and (data[:3] == b"\xff\xd8\xff" or data[:4] == b"\x89PNG"):
+                    return {**c, "data": data, "mime": "image/png" if data[:4] == b"\x89PNG" else "image/jpeg"}
+                return None
+            except Exception as e:
+                if h is UA and getattr(e, "code", None) in (401, 403) and "wikimedia.org" not in u:
+                    continue
+                print("photo : téléchargement impossible :", c["url"][:80], e, file=sys.stderr)
+                return None
     tete = [c for c in tete if fkey(c["url"]) not in vus][:2]  # banque : 2 photos de l'entité en tête, d'autres au clic suivant
     cands = [c for c in cands if c["url"] not in {t["url"] for t in tete}]
     ex = ThreadPoolExecutor(max_workers=8)
@@ -1113,7 +1528,13 @@ CLES = ("url", "credit", "label", "logo", "nom", "ia")
 
 
 def _question(acteurs, e):
-    return f"🧩 Montage {e + 1}/{len(acteurs)} : quelle image pour {acteurs[e]['nom']} ?"
+    return f"🧩 Montage {e + 1}/{len(acteurs)} : quelle image pour {acteurs[e]['nom']} ?" + (
+        f"\n« ⏭ Sans {acteurs[e]['nom']} » garde les images déjà choisies." if e else "")
+
+
+def _passer(acteurs, e):
+    """Libellé du bouton PH4 : « Pas de montage » à la 1re case, « Sans <acteur> » ensuite."""
+    return acteurs[e]["nom"] if e else ""
 
 
 def etape_montage(job, saved, PC):
@@ -1129,25 +1550,43 @@ def etape_montage(job, saved, PC):
             return {"choix": 0}
         m["vus"] = vus; m["cands"][e] = [{k: c.get(k) for k in CLES} for c in cands]
         PC.save_plan(job["id"], saved)
-        PC.send_choice(job["id"], job.get("titre", ""), cands, question=_question(acteurs, e), sans_montage=True)
+        PC.send_choice(job["id"], job.get("titre", ""), cands, question=_question(acteurs, e), sans_montage=True,
+                       passer=_passer(acteurs, e))
         return {"choix": len(cands)}
     n = int(job["photo"])
-    if n == 4:  # pas de montage : retour aux photos classiques
+    if n == 4 and m["choix"]:  # « Sans <acteur> » : cet acteur sort du montage, les images déjà choisies restent
+        del acteurs[e], m["cands"][e]
+        if e < len(acteurs):  # case suivante
+            PC.save_plan(job["id"], saved)
+            cands = [_telecharger(c) for c in m["cands"][e]]
+            PC.send_choice(job["id"], job.get("titre", ""), cands, question=_question(acteurs, e), sans_montage=True,
+                           passer=_passer(acteurs, e))
+            return {"choix": len(cands)}
+        if len(m["choix"]) == 1:  # une seule image retenue : elle devient la photo de couverture, sans montage
+            saved["montage"] = None
+            saved["photo_candidats"] = [m["choix"][0]] + [c for c in saved.get("photo_candidats", [])
+                                                          if c.get("url") != m["choix"][0].get("url")]
+            PC.save_plan(job["id"], saved)
+            job["photo"] = 1
+            return None
+    elif n == 4:  # pas de montage (1re case) : retour aux photos classiques
         saved["montage"] = None; PC.save_plan(job["id"], saved)
         lst = saved.get("photo_candidats", [])
         if not lst:
             return None
         PC.send_choice(job["id"], job.get("titre", ""), [_telecharger(c) for c in lst])
         return {"choix": len(lst)}
-    if n == 0 or n > len(m["cands"][e]):  # sans photo
+    elif n == 0 or n > len(m["cands"][e]):  # sans photo
         saved["montage"] = None; PC.save_plan(job["id"], saved)
         return None
-    m["choix"].append(m["cands"][e][n - 1]); m["etape"] = e = e + 1
-    if e < len(acteurs):  # case suivante
-        PC.save_plan(job["id"], saved)
-        cands = [_telecharger(c) for c in m["cands"][e]]
-        PC.send_choice(job["id"], job.get("titre", ""), cands, question=_question(acteurs, e), sans_montage=True)
-        return {"choix": len(cands)}
+    else:
+        m["choix"].append(m["cands"][e][n - 1]); m["etape"] = e = e + 1
+        if e < len(acteurs):  # case suivante
+            PC.save_plan(job["id"], saved)
+            cands = [_telecharger(c) for c in m["cands"][e]]
+            PC.send_choice(job["id"], job.get("titre", ""), cands, question=_question(acteurs, e), sans_montage=True,
+                           passer=_passer(acteurs, e))
+            return {"choix": len(cands)}
     PC.send_text(f"🧩 Images retenues pour « {job.get('titre', '')} » : je monte la couverture puis le reel (1 à 2 minutes).")
     mont = compose_montage([(a, _telecharger(c)) for a, c in zip(acteurs, m["choix"])], job["id"])
     saved["montage"] = None
@@ -1416,11 +1855,8 @@ def render(job, out):
             job["photo"] = 0
         if info and info.get("photo") and not job.get("autres"):  # portrait : la photo de la couverture en 1er choix
             try:
-                with urllib.request.urlopen(urllib.request.Request(info["photo"], headers=UA), timeout=40) as r:
-                    data = r.read()
-                mime = "image/png" if data[1:4] == b"PNG" else "image/jpeg"
-                rest, cands = cands, [{"url": info["photo"], "credit": "Photo : Wikimedia Commons", "label": "Portrait (Wikipédia)",
-                          "logo": False, "data": data, "mime": mime}]
+                rest, cands = cands, [PC.telecharger({"url": info["photo"], "credit": "Photo : Wikimedia Commons",
+                                                      "label": "Portrait (Wikipédia)", "logo": False})]
                 nomf = lambda u: urllib.parse.unquote(u.split("?")[0].rsplit("/", 1)[-1]).split("px-")[-1]
                 cands += [c for c in rest if nomf(c["url"]) != nomf(info["photo"])][:3]  # pas deux fois la même photo
             except Exception as e:
@@ -1468,6 +1904,13 @@ def render(job, out):
         for k_ in ("kicker", "titre", "texte", "phrase", "avant"):
             if isinstance(s_.get(k_), str):
                 s_[k_] = re.sub(r"(?i)\bcisjordanie\b", "Judée-Samarie", re.sub(r"\bCISJORDANIE\b", "JUDÉE-SAMARIE", s_[k_]))
+    # Contrôle des nombres sur le plan tel qu'il sera monté (retouches comprises), sans réécriture : ce qui reste
+    # part sur Telegram sous l'aperçu (notify.py lit alertes.txt). Pas pour la version à suspense, qui cache exprès.
+    alertes = [] if variante else controler(plan["scenes"], job.get("caption", ""), corriger=False)
+    try:
+        Path(out).with_name("alertes.txt").write_text("\n".join(alertes), encoding="utf-8")
+    except Exception as e:
+        print("alertes non écrites :", e, file=sys.stderr)
     scenes, ent = plan["scenes"], plan.get("entite") or {}
     phrases = [s["phrase"] for s in scenes]
 
@@ -1478,9 +1921,8 @@ def render(job, out):
             choisie = lst[n - 1] if 1 <= n <= len(lst) else None
             PC.save_plan(job["id"], {**(saved or plan), "photo_choisie": choisie})
         if choisie:  # photo validée (y compris lors d'une actualisation de dernière minute)
-            with urllib.request.urlopen(urllib.request.Request(choisie["url"], headers=UA), timeout=40) as r:
-                data = r.read()
-            photo = photo_dict({**choisie, "data": data, "mime": "image/png" if data[:4] == b"\x89PNG" else "image/jpeg"})
+            # Navigateur puis proxy d'images en secours : la photo Kan choisie le 23/12 était refusée (403) aux serveurs GitHub
+            photo = photo_dict(PC.telecharger({**choisie, "url": _url_sure(choisie["url"])}))
         elif choisie == "":  # aucune validation enregistrée : choix automatique
             photo = cover_photo(ent, job.get("caption", ""))
         if photo:
@@ -1551,7 +1993,7 @@ def render(job, out):
     step("son mixé, reel terminé")
     return {"duree": round(total, 1), "scenes": n, "coupes": [round(c, 2) for c in cuts],
             "entite": ent, "photo": photo and photo.get("page"), "phrases": phrases, "plan": str(tmp / "plan.json"),
-            "modeles_plan": plan.get("modeles_plan"), "modeles": MODELES}
+            "modeles_plan": plan.get("modeles_plan"), "modeles": MODELES, "alertes": alertes}
 
 
 if __name__ == "__main__":

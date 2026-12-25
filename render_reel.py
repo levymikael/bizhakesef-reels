@@ -182,27 +182,12 @@ def analyse(caption, slides, maj="", actu=False):
     while len(sc) < n:
         sc.insert(-1, dict(sc[-2]))
     out["scenes"] = sc
-    if len(sc) > 2 and not sc[0].get("chiffre"):  # accroche : le chiffre le plus fort s'affiche dès la 1re seconde
-        src = next((x for x in sc[1:-1] if x.get("chiffre")), None)
-        if src:
-            sc[0].update(chiffre=src["chiffre"], tendance=src.get("tendance", "neutre"))
+    unite = _unite
+    _chiffres_couverture(sc, actu)
     norm = lambda c: re.sub(r"\s+", "", (c or "")).lower()
     RUBRIQUES = {"BOURSE", "MARCHÉS", "MARCHES", "MACRO", "TECH", "ENTREPRISES", "ÉCONOMIE", "ECONOMIE", "FINANCE", "FINANCES",
                  "ACTUALITÉ", "INDUSTRIE", "BANQUES", "SOCIÉTÉ", "ACTION", "VALORISATION"}
     if actu:
-        # Contraste avant → après : s'il a été mis sur une autre scène, il passe sur la couverture (accroche)
-        if not sc[0].get("avant"):
-            k = next((k for k in range(1, len(sc) - 1) if sc[k].get("avant") and sc[k].get("chiffre")), None)
-            if k is not None:
-                sc[0].update(chiffre=sc[k]["chiffre"], avant=sc[k]["avant"], tendance=sc[k].get("tendance", "neutre"))
-        # Les deux nombres doivent avoir la même unité (« 205 ₪ → 41 ₪ », jamais « 205 ₪ → 1 pour 5 »)
-        unite = lambda c: re.sub(r"[\d\s  .,+\-−]", "", c or "").lower()
-        if sc[0].get("avant") and unite(sc[0]["avant"]) != unite(sc[0].get("chiffre")):
-            k = next((k for k in range(1, len(sc) - 1) if unite(sc[k].get("chiffre")) == unite(sc[0]["avant"])), None)
-            if k is not None:
-                sc[0].update(chiffre=sc[k]["chiffre"], tendance=sc[k].get("tendance", "neutre"))
-            else:
-                sc[0]["avant"] = ""
         # Une fourchette de la source (« 76-92 ₪ », « entre 76 et 92 ₪ ») n'est jamais un avant → après (reel Dan, 22/12/2026)
         if sc[0].get("avant") and _fourchette(caption, sc[0]["avant"], sc[0].get("chiffre")):
             print(f"avant/après retiré : {sc[0]['avant']} et {sc[0]['chiffre']} forment une fourchette dans la source", file=sys.stderr)
@@ -832,6 +817,50 @@ def _num_regex(c):
         return None
     chiffres = re.sub(r"[\s  .]", "", m.group())
     return r"[\s  .]?".join(re.escape(x) for x in chiffres)
+
+
+def _unite(c):
+    return re.sub(r"[\d\s\u00a0\u202f.,+\-−]", "", c or "").lower()
+
+
+def _nombres(t):
+    """Nombres d'un texte, séparateurs de milliers retirés : « 1 200 embauches, +60 % » → {"1200", "60"}."""
+    t = re.sub(r"(?<=\d)[\s\u00a0\u202f.](?=\d{3}\b)", "", t or "")
+    return {x.replace(",", ".").rstrip("0").rstrip(".") if "," in x or "." in x else x for x in re.findall(r"\d+(?:[.,]\d+)?", t)}
+
+
+def _couverture_cite(s0, chiffre):
+    """La couverture (titre ou petit texte) parle-t-elle déjà de ce chiffre ? Sinon, l'afficher en grand au-dessus
+    d'un titre qui n'en dit rien le rend incompréhensible (« +60 % » sur « Israël prépare la privatisation des trains »)."""
+    n = _nombres(chiffre)
+    return bool(n) and n <= _nombres(f"{s0.get('titre', '')} {s0.get('texte', '')}")
+
+
+def _chiffres_couverture(sc, actu):
+    """Complète le chiffre de la couverture depuis les autres scènes, mais seulement avec un chiffre dont la couverture
+    parle déjà : un chiffre n'est jamais séparé de son sens (bug du reel des trains, 25/12/2026)."""
+    if len(sc) <= 2:
+        return
+    if not sc[0].get("chiffre"):  # accroche : le chiffre le plus fort s'affiche dès la 1re seconde
+        src = next((x for x in sc[1:-1] if x.get("chiffre") and _couverture_cite(sc[0], x["chiffre"])), None)
+        if src:
+            sc[0].update(chiffre=src["chiffre"], tendance=src.get("tendance", "neutre"))
+    if not actu:
+        return
+    # Contraste avant → après mis sur une autre scène : il passe sur la couverture si elle en parle
+    if not sc[0].get("avant"):
+        k = next((k for k in range(1, len(sc) - 1) if sc[k].get("avant") and sc[k].get("chiffre")
+                  and _couverture_cite(sc[0], sc[k]["chiffre"])), None)
+        if k is not None:
+            sc[0].update(chiffre=sc[k]["chiffre"], avant=sc[k]["avant"], tendance=sc[k].get("tendance", "neutre"))
+    # Les deux nombres doivent avoir la même unité (« 205 ₪ → 41 ₪ », jamais « 205 ₪ → 1 pour 5 »)
+    if sc[0].get("avant") and _unite(sc[0]["avant"]) != _unite(sc[0].get("chiffre")):
+        k = next((k for k in range(1, len(sc) - 1) if _unite(sc[k].get("chiffre")) == _unite(sc[0]["avant"])
+                  and _couverture_cite(sc[0], sc[k]["chiffre"])), None)
+        if k is not None:
+            sc[0].update(chiffre=sc[k]["chiffre"], tendance=sc[k].get("tendance", "neutre"))
+        else:
+            sc[0]["avant"] = ""
 
 
 def _fourchette(caption, a, b):

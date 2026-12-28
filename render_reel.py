@@ -61,6 +61,8 @@ La scène 1 est l'accroche, décisive : la plupart des spectateurs décident de 
 - `avant` : le nombre de comparaison quand il existe (« 205 ₪ », « 2,5 M₪ »), écrit comme `chiffre`, qui reste la valeur d'arrivée ou la plus frappante ; sinon "". Les deux nombres doivent figurer dans les slides ou la légende.
 - `kicker` : le sujet précis en 1 à 3 mots (« BILLETS D'AVION », « EL AL », « SHEKEL »), jamais une rubrique (« MACRO », « TECH », « ENTREPRISES », « MARCHÉS », « BOURSE »). Quand l'information porte sur une société ou une personne, c'est son nom (« MIZRAHI TEFAHOT »), et le titre la nomme aussi.
 - `phrase` : 5 à 9 mots, qui commence directement par le fait ou le chiffre, sans préambule (« Israël envisage », « Selon », « Voici »).
+- Quand le sujet a un nom que le public connaît (une marque, une société, une personne, une ville, la Bourse de Tel-Aviv, la TVA), ce nom ouvre le `titre` et la `phrase` : le spectateur sait de quoi il s'agit dès le premier mot (« Carrefour Israël va passer aux mains des frères Sapir »).
+- Quand l'information est un CLASSEMENT (top, palmarès, « les 5 villes où… »), la scène 1 l'annonce comme tel (« Le top 5 des villes où l'on gagne le plus »), sans donner d'avance le n°1 : le spectateur reste pour le découvrir.
 - Les termes forts (record mondial, première, le plus grand, le seul, le chiffre clé) vont TOUJOURS dans le `titre`, qui s'affiche en grand, jamais seulement dans le `texte`, écrit en petit : si un `texte` contient un mot plus fort que son `titre`, échange-les. Un titre vague (« bat tous les records ») ne remplace pas le terme exact (« Record mondial pour un seul vol »).
 - Si les slides ou la légende présentent le fait comme un record, une première, le plus grand ou le seul, le `titre` et la `phrase` de la scène 1 le disent avec ce mot exact (« Record mondial pour un seul vol », « Une première mondiale ») : le chiffre seul ne dit pas au spectateur qu'il est exceptionnel.
 Quand l'information touche le quotidien du public (prix, shekel, impôts, salaires, logement, crédit, voyages), la scène 1 annonce d'abord cet EFFET CONCRET pour les gens, avec son chiffre (« 45 ₪ de plus par billet d'avion »), plutôt que la décision ou l'acteur qui la prend : c'est ce qui retient au-delà de 3 secondes. Toujours à la troisième personne, sans exagération.
@@ -659,10 +661,19 @@ def verifier(scenes, caption, nom=""):
     _clean(scenes)
 
 
+def shekel_avant(t):
+    """« NIS 200 M », « NIS 600 million » → « 200 M₪ », « 600 M₪ » (sigle avant le nombre, vu dans les deals du 28/12/2026)."""
+    def rep(m):
+        u = (m[2] or "").lower()
+        return m[1] + (" Md₪" if u.startswith(("md", "milliard", "billion")) else " M₪" if u else " ₪")
+    return re.sub(r"\b(?:NIS|ILS)\s*(\d+(?:[.,\s]\d+)*)(?:\s*(milliards?|billions?|millions?|Mds?|M)\b)?", rep, t or "")
+
+
 def _clean(scenes):
     for s in scenes:  # garde-fou : un texte secondaire encore trop long, ou qui répète le chiffre, est retiré
         for k in ("chiffre", "titre", "texte", "kicker"):  # le shekel s'écrit ₪ à l'écran, jamais NIS
             if s.get(k):
+                s[k] = shekel_avant(s[k])
                 s[k] = re.sub(r"(\d|Md|M|k)\s*(?:NIS|ILS)\b", r"\1₪", s[k]).replace(" NIS", " shekels")
                 s[k] = re.sub(r"(\d)\s*Mds?\s*₪", r"\1 Md₪", s[k])
         if s.get("phrase"):  # coquilles vues dans la voix off (« sjekels »)
@@ -1767,12 +1778,25 @@ def layout_ab(rid):
     return "B" if int(hashlib.md5(str(rid).encode()).hexdigest(), 16) % 2 else "A"
 
 
+DEALS_DEBUT = "2027-01-01"  # habillage orange des « Deals de la semaine » : à partir de l'édition du mardi 05/01/2027
+
+
+def _deals_habillage(scenes):
+    """Habillage du rendez-vous du mardi, reconnu au sur-titre de la couverture (KICKER de deals.py)."""
+    from datetime import datetime, timezone, timedelta
+    if not scenes or scenes[0].get("kicker", "").strip().upper() != "DEALS DE LA SEMAINE":
+        return False
+    return (os.environ.get("REEL_DEALS") == "1"  # maquettes
+            or datetime.now(timezone(timedelta(hours=2))).strftime("%Y-%m-%d") >= DEALS_DEBUT)
+
+
 def frames_to_video(scenes, photo, cuts, total, out_video, serie="actu", layout="A"):
     """Filme reel.html image par image (rendu déterministe : render(t) fixe l'état exact de chaque image).
     Les images sont réparties entre plusieurs navigateurs en parallèle, puis les morceaux sont recollés."""
     from concurrent.futures import ProcessPoolExecutor
     html = Path(__file__).with_name("reel.html").read_text(encoding="utf-8")
-    data = {"scenes": scenes, "photo": photo, "cuts": cuts, "total": total, "serie": serie, "layout": layout}
+    data = {"scenes": scenes, "photo": photo, "cuts": cuts, "total": total, "serie": serie, "layout": layout,
+            "deals": _deals_habillage(scenes)}
     page_file = Path(out_video).with_suffix(".html")
     page_file.write_text(html.replace("/*DATA*/null/*END*/", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
     nframes = int(total * FPS)
@@ -1824,7 +1848,7 @@ def render(job, out):
     step("slides téléchargées")
     import photo_choice as PC
     saved = PC.load_plan(job["id"]) if job.get("id") and not job.get("plan") else None
-    retouche = bool(job.get("titre_couv") or job.get("photo_perso"))  # retouche demandée sur Telegram
+    retouche = bool(job.get("titre_couv") or job.get("photo_perso") or job.get("accroche"))  # retouche demandée sur Telegram
     # Variante à suspense (trial reel) : même plan et même photo que le reel validé, scènes réécrites ; rien n'est
     # enregistré dans le plan, la vidéo part à part (reel-<id>-trial) et ne touche ni au Sheet ni à la file
     variante = job.get("variante") if saved else None
@@ -1841,6 +1865,11 @@ def render(job, out):
     step("analyse Gemini terminée")
     if retouche:  # titre et/ou photo de couverture imposés depuis Telegram ; le reste du plan ne change pas
         base = dict(saved or plan)
+        if job.get("accroche"):  # version 1, 2 ou 3 proposée sous l'aperçu (accroches.py)
+            lst, k = base.get("accroches") or [], int(job["accroche"])
+            if 1 <= k <= len(lst):
+                plan["scenes"][0].update({c: lst[k - 1].get(c, "") for c in ("kicker", "avant", "chiffre", "titre", "phrase")})
+                base["scenes"], base["accroche_choisie"] = plan["scenes"], k
         if job.get("titre_couv"):
             plan["scenes"][0]["titre"] = job["titre_couv"].strip()
             base["scenes"] = plan["scenes"]
@@ -1973,10 +2002,33 @@ def render(job, out):
         step("voix prête")
         return v
 
-    # Les photos et la voix ne dépendent pas l'une de l'autre : on les prépare en même temps
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        f_photo, f_voice = ex.submit(photos), ex.submit(voix)
-        photo, voice = f_photo.result(), f_voice.result()
+    def autres_accroches():  # versions 2 et 3 (Mistral, Opus), proposées sous l'aperçu ; une seule fois par reel
+        if (variante or info or not job.get("id") or (saved or {}).get("accroches") or not os.environ.get("CLOUDINARY_API_KEY")
+                or job.get("caption", "").lstrip().lower().startswith("le saviez-vous")
+                or scenes[0].get("kicker", "").strip().upper() == "DEALS DE LA SEMAINE"):
+            return []
+        try:
+            import accroches
+            alts = accroches.proposer(job.get("titre", ""), job.get("caption", ""))
+            step(f"{len(alts)} accroches de plus")
+            return alts
+        except Exception as e:
+            print("accroches non proposées :", e, file=sys.stderr)
+            return []
+
+    # Les photos, la voix et les autres accroches ne dépendent pas les unes des autres : on les prépare en même temps
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_photo, f_voice, f_acc = ex.submit(photos), ex.submit(voix), ex.submit(autres_accroches)
+        photo, voice, alts = f_photo.result(), f_voice.result(), f_acc.result()
+    if alts:
+        s0 = scenes[0]
+        versions = [{**{c: s0.get(c, "") for c in ("kicker", "avant", "chiffre", "titre", "phrase")}, "modele": "plan"}] + alts
+        try:
+            PC.save_plan(job["id"], {**(PC.load_plan(job["id"]) or {}), "accroches": versions})
+            Path(out).with_name("accroches.json").write_text(json.dumps({"titre": job.get("titre", ""), "versions": versions},
+                                                                         ensure_ascii=False), encoding="utf-8")
+        except Exception as e:
+            print("accroches non enregistrées :", e, file=sys.stderr)
     if variante and variante.get("sans_nom") and photo:  # parcours : le nom n'apparaît qu'à la révélation
         photo["nom"] = ""
     (tmp / "plan.json").write_text(json.dumps({**plan, "verification_photos": PHOTO_LOG}, ensure_ascii=False, indent=1,

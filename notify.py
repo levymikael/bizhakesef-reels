@@ -78,6 +78,22 @@ def signaler_alertes():
         print("alertes non envoyées :", e)
 
 
+def proposer_accroches(job_id):
+    """Versions 2 et 3 de l'accroche (accroches.json, écrit par render_reel.py), sous l'aperçu : un bouton par version."""
+    try:
+        d = json.load(open("accroches.json", encoding="utf-8"))
+    except OSError:
+        return
+    try:
+        import accroches, photo_choice as PC
+        vs = d["versions"]
+        kb = {"inline_keyboard": [[{"text": f"🎯 Version {i}", "callback_data": f"RAC{i}|{job_id}"} for i in range(1, len(vs) + 1)]]}
+        PC._tg("sendMessage", {"chat_id": os.environ["ADMIN_CHAT_ID"].strip(), "text": accroches.message(d.get("titre", ""), vs)[:4096],
+                               "reply_markup": json.dumps(kb, ensure_ascii=False)})
+    except Exception as e:
+        print("accroches non envoyées :", e)
+
+
 if __name__ == "__main__":
     job_id = sys.argv[1]
     trial = est_variante()
@@ -88,3 +104,5 @@ if __name__ == "__main__":
         print("vidéo :", url)
         tell_make(f"{'TRIAL' if trial else 'REEL'}|{job_id}|{url}")
         signaler_alertes()
+        if not trial:
+            proposer_accroches(job_id)

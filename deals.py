@@ -46,7 +46,7 @@ Tu prépares le reel « Les deals de la semaine » : un compte à rebours des ra
 Règles :
 - Un deal par post, au plus """ + str(MAX_DEALS) + """ (les plus gros montants). `id` = l'identifiant du post.
 - Uniquement les faits des posts : aucun chiffre, nom ou date ajouté de mémoire. Un rachat seulement envisagé ou en négociation se dit comme tel (« visée par », « en négociation », « jusqu'à »), jamais comme conclu. Un montant « jusqu'à » ou estimé garde cette nuance.
-- `montant` : l'argent réellement en jeu, recopié tel quel du post, à la française (400 M$, 1,2 Md$, 34 M$) : le prix du rachat, ou le montant levé. JAMAIS une valorisation (une société « valorisée 1 Md$ » qui lève 100 M$ : le montant est 100 M$, la valorisation va dans `texte`). Le chiffre seul, sans mot : pour une fourchette ou un montant « jusqu'à », le haut de la fourchette (« 400 M$ ») et `jusqua` à true ; sinon `jusqua` à false. `montant_oral` : ce montant tel qu'il se prononce, nuance comprise (« jusqu'à cent trente millions de dollars »). `montant_m_usd` : le même montant en millions de dollars, pour le classement (convertis approximativement les shekels et euros si besoin).
+- `montant` : l'argent réellement en jeu, recopié tel quel du post, à la française (400 M$, 1,2 Md$, 34 M$ ; les shekels toujours en ₪ après le nombre, « 200 M₪ », jamais « NIS ») : le prix du rachat, ou le montant levé. JAMAIS une valorisation (une société « valorisée 1 Md$ » qui lève 100 M$ : le montant est 100 M$, la valorisation va dans `texte`). Le chiffre seul, sans mot : pour une fourchette ou un montant « jusqu'à », le haut de la fourchette (« 400 M$ ») et `jusqua` à true ; sinon `jusqua` à false. `montant_oral` : ce montant tel qu'il se prononce, nuance comprise (« jusqu'à cent trente millions de dollars »). `montant_m_usd` : le même montant en millions de dollars, pour le classement (convertis approximativement les shekels et euros si besoin).
 - `nature` : RACHAT ou LEVÉE (levée de fonds).
 - `titre` (45 caractères maximum, avec un verbe, montants en chiffres comme dans `montant`, jamais en lettres) : l'acheteur ou l'investisseur d'abord s'il est connu en France (« CrowdStrike s'offre Novee »), sinon ce que fait la société avant son nom (« Une pépite du quantique lève 34 M$ »).
 - `texte` (70 caractères maximum) : ce que fait la société, concrètement (« cybersécurité des identités pour les entreprises »).
@@ -71,6 +71,8 @@ def rediger(posts):
     for x in out["deals"]:  # un deal par post, et seulement des posts fournis
         if x["id"] in ids and x["id"] not in vus:
             vus.add(x["id"])
+            for k in ("montant", "titre", "texte", "legende"):  # jamais « NIS » à l'écran ni en légende
+                x[k] = R.shekel_avant(x[k])
             deals.append(x)
     out["deals"] = sorted(sorted(deals, key=lambda x: -x["montant_m_usd"])[:MAX_DEALS], key=lambda x: x["montant_m_usd"])
     # Couverture calculée, pas rédigée : elle annonce exactement le deal qui clôt le compte à rebours

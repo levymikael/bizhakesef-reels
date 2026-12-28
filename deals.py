@@ -52,7 +52,7 @@ Règles :
 - `texte` (70 caractères maximum) : ce que fait la société, concrètement (« cybersécurité des identités pour les entreprises »).
 - `phrase` (voix off, 8 à 14 mots) : le deal, avec `montant_oral` repris mot pour mot (nuance « jusqu'à » ou « en négociation » comprise), nombres en toutes lettres comme ils se prononcent.
 - `wikipedia` : titre exact de la page Wikipédia anglaise de l'acheteur s'il est connu (pour son logo), sinon "".
-- `legende` : une phrase de 200 caractères maximum pour la légende Instagram. `verification` : « <montant> ← <extrait exact du post> ».
+- `legende` : une phrase de 200 caractères maximum pour la légende Instagram, montants en chiffres comme dans `montant` (« 550 M$ »), jamais en lettres. `verification` : « <montant> ← <extrait exact du post> ».
 Pas d'emoji.
 
 POSTS MIS DE CÔTÉ CETTE SEMAINE :

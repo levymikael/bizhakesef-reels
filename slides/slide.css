@@ -136,3 +136,28 @@ html, body { width: 1080px; height: 1350px; background: #FFFFFF; }
 .body:has(.chiffre:empty):has(.lignes:empty) .emoji { margin-bottom: 0; }
 .t-cover .emoji { align-self: flex-start; margin: 0 0 6px 6px; }
 .serie-portrait .emoji { background: #12295E; box-shadow: 0 0 0 10px rgba(242, 193, 78, .35); }
+/* ===== Série BOURSE (« La semaine en chiffres », samedi soir) : écran de cotation noir, tableau, vert et rouge vifs ===== */
+.slide.serie-bourse { --ink: #FFFFFF; --muted: #93A1B5; --line: rgba(255, 255, 255, .16); --accent: #FFFFFF; --soft: transparent;
+  background: #0D1117; color: #FFFFFF; padding: 64px 64px 56px; }
+.serie-bourse.tend-hausse { --accent: #2EE08A; } .serie-bourse.tend-baisse { --accent: #FF5468; }
+.serie-bourse::before, .serie-bourse::after { display: none; }
+.serie-bourse .grid { inset: 0; width: auto; height: auto; opacity: 1; background:
+  repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 90px), repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, transparent 2px 90px); }
+.serie-bourse .brand { color: #FFFFFF; }
+.serie-bourse .count { background: #FFFFFF; color: #0D1117; border-radius: 8px; font-weight: 900; font-size: 26px; letter-spacing: .04em; }
+.serie-bourse .count::before { content: "BOURSE DE TEL-AVIV · "; }
+.serie-bourse .kicker { background: none; color: var(--muted); padding: 0; font-size: 34px; letter-spacing: .08em; }
+.serie-bourse .chiffre { padding: 0; background: none; letter-spacing: -.05em; }
+.serie-bourse .texte { color: #C5CFDD; }
+.serie-bourse .body { gap: 30px; }
+.serie-bourse.t-cover .body { justify-content: center; padding-bottom: 20px; }
+.serie-bourse.t-cover .titre { border-left: none; padding-left: 0; }
+.serie-bourse.t-cover .texte { display: none; }
+.serie-bourse .lignes { order: 9; background: none; border-radius: 0; padding: 0; gap: 0; align-items: stretch; }
+.serie-bourse .l-nom, .serie-bourse .l-val, .serie-bourse .l-var { border-top: 2px solid var(--line); padding: 24px 0; font-size: 42px; line-height: 1.15; letter-spacing: 0; font-family: 'Inter', sans-serif; }
+.serie-bourse .l-nom { font-weight: 600; color: #FFFFFF; } .serie-bourse .l-val { font-weight: 600; color: var(--muted); }
+.serie-bourse .l-var { font-weight: 600; text-align: right; padding-left: 44px; font-family: 'Archivo', sans-serif; font-weight: 800; color: #FFFFFF; }
+/* une devise qui baisse n'est ni bonne ni mauvaise : variation en blanc (4e champ « n » de la ligne) */
+.serie-bourse .l-var.pos { color: #2EE08A; } .serie-bourse .l-var.neg { color: #FF5468; } .serie-bourse .l-var.dev { color: #FFFFFF; }
+.serie-bourse .swipe { color: #FFFFFF; }
+.serie-bourse .follow { background: #FFFFFF; color: #0D1117; }

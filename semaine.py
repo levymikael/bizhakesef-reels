@@ -184,22 +184,35 @@ def contenu(r):
             texte_devises += f" Le dollar avait atteint {f_num(v, 2 if round(v, 2) == round(v, 3) else 3)}{NB}₪ {JOURS[d.weekday()]}."
             break
     td = r["taux_directeur"]
-    liste = lambda l: " et ".join(", ".join(f"{n} ({f_pct(v)})" for n, v in l).rsplit(", ", 1))
+    # Couverture (28/12/2026) : le chiffre le plus marquant de la semaine, puis le tableau. Un record du shekel passe
+    # devant (post du 26/11), sinon la plus forte variation parmi les valeurs suivies.
+    court = lambda d: f"{d.day} {MOIS[d.month - 1][:4 if d.month in (1, 7) else 3].upper() + '.' if len(MOIS[d.month - 1]) > 4 else MOIS[d.month - 1].upper()}"
+    dates = f"{r['debut'].day}–{court(r['fin'])}" if r["debut"].month == r["fin"].month else f"{court(r['debut'])} – {court(r['fin'])}"
+    if records:
+        une = {"chiffre": f_num((usd if dev == "le dollar" else eur)["taux"], 3) + NB + "₪", "titre": shekel, "tendance": "neutre"}
+    else:
+        nom_u, v_u = max((r["hausses"][0], r["baisses"][0]), key=lambda x: abs(x[1]))
+        une = {"chiffre": f_pct(v_u), "tendance": tendance(v_u),
+               "titre": f"{nom_u} : la plus forte {'hausse' if v_u > 0 else 'baisse'} parmi {r['n_valeurs']} grandes valeurs"}
+    tableau = ";".join([f"{k}|{f_num(x['cloture'])}|{f_pct(x['var'])}" for k, x in (("TA-35", t35), ("TA-125", t125))]
+                       + [f"{r['hausses'][0][0]}||{f_pct(r['hausses'][0][1])}", f"{r['baisses'][0][0]}||{f_pct(r['baisses'][0][1])}"]
+                       + [f"{n}|{f_num(x['taux'], 3)}{NB}₪|{f_pct(x['var'])}|n" for n, x in (("Dollar", usd), ("Euro", eur))])
+    suite = lambda l: ";".join(f"{n}||{f_pct(v)}" for n, v in l[1:])
     slides = [
-        {"type": "cover", "kicker": KICKER, "titre": "Bourse de Tel-Aviv et shekel : le bilan de la semaine", "texte": periode,
-         "chiffre": "", "tendance": "neutre"},
+        {"type": "cover", "kicker": KICKER + " · " + dates, "titre": une["titre"], "texte": "", "chiffre": une["chiffre"],
+         "tendance": une["tendance"], "lignes": tableau},
         {"type": "point", "kicker": "", "chiffre": f_pct(t35["var"]), "tendance": tendance(t35["var"]),
          "titre": f"TA-35 : {f_num(t35['cloture'])} points", "texte": phrase_indice("TA-35", t35)},
         {"type": "point", "kicker": "", "chiffre": f_pct(t125["var"]), "tendance": tendance(t125["var"]),
          "titre": f"TA-125 : {f_num(t125['cloture'])} points", "texte": phrase_indice("TA-125", t125)},
         {"type": "point", "kicker": "LES PLUS FORTES HAUSSES", "chiffre": f_pct(r["hausses"][0][1]), "tendance": "hausse",
          "titre": r["hausses"][0][0],
-         "texte": f"Suivie de {liste(r['hausses'][1:])}, parmi {r['n_valeurs']} grandes valeurs suivies."},
+         "lignes": suite(r["hausses"]), "texte": f"Sur la semaine, parmi {r['n_valeurs']} grandes valeurs suivies."},
         {"type": "point", "kicker": "LES PLUS FORTES BAISSES", "chiffre": f_pct(r["baisses"][0][1]),
          "tendance": tendance(r["baisses"][0][1]), "titre": r["baisses"][0][0],
-         "texte": f"Suivie de {liste(r['baisses'][1:])}, parmi {r['n_valeurs']} grandes valeurs suivies."},
+         "lignes": suite(r["baisses"]), "texte": f"Sur la semaine, parmi {r['n_valeurs']} grandes valeurs suivies."},
         {"type": "point", "kicker": "TAUX DE CHANGE", "chiffre": "", "tendance": "neutre",
-         "lignes": ";".join(f"{n}|{f_num(x['taux'], 3)}{NB}₪|{f_pct(x['var'])}" for n, x in (("Dollar", usd), ("Euro", eur))),
+         "lignes": ";".join(f"{n}|{f_num(x['taux'], 3)}{NB}₪|{f_pct(x['var'])}|n" for n, x in (("Dollar", usd), ("Euro", eur))),
          "titre": shekel, "texte": texte_devises},
         {"type": "point", "kicker": "À RETENIR", "chiffre": f_num(td["taux"], 2) + NB + "%", "tendance": "neutre",
          "titre": "Taux directeur de la Banque d'Israël",

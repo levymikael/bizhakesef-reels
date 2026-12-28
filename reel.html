@@ -131,6 +131,30 @@ body.serie-savoir { --soft: #FFFFFF; }
 .serie-savoir .kicker { background: #FFC83D; color: #0B1B3F; transform-origin: left center; }
 .serie-savoir .bar { box-shadow: 0 8px 0 #FFC83D; }
 
+/* ===== Rendez-vous LES DEALS DE LA SEMAINE (format demandé le 28/12/2026) : plein orange, chaque deal sur une carte
+   blanche « ticket », grand compte à rebours. Tout le texte reste au-dessus de y = 1248 (légende Instagram). ===== */
+.deals, .deals #stage { background: #FF7A1A; }
+.deals .star, .deals .blob, .deals .band { display: none; }
+.deals .seg { background: rgba(255,255,255,.38); } .deals .seg i { background: #fff; }
+.deals .brand { color: #0B1B3F; }
+.deals .wipe.w1 { background: #0B1B3F; } .deals .wipe.w2 { background: #fff; }
+.deals .cta-name { color: #fff; } .deals .cta-sub { color: #0B1B3F; } .deals .cta-btn { background: #0B1B3F; }
+.dealtag { position: absolute; right: 60px; top: 238px; height: 64px; padding: 0 28px; border-radius: 32px; background: #0B1B3F; color: #fff;
+           display: flex; align-items: center; font-weight: 900; font-size: 30px; letter-spacing: .06em; white-space: nowrap; z-index: 4; }
+.drank { position: absolute; font-weight: 900; color: #fff; letter-spacing: -.06em; line-height: .8; transform-origin: 0 100%; }
+.dsur { position: absolute; left: 290px; top: 538px; font-weight: 900; font-size: 80px; color: #fff; line-height: 1; }
+.dhead { position: absolute; left: 350px; top: 392px; font-weight: 900; font-size: 128px; line-height: .98; letter-spacing: -.02em; color: #fff; }
+.dcard { position: absolute; background: #fff; border-radius: 44px; box-shadow: 0 30px 70px rgba(90,35,0,.28); }
+.dcard.dos { box-shadow: none; }
+.dpill { position: absolute; left: 48px; top: -34px; padding: 14px 30px; border-radius: 40px; background: #0B1B3F; color: #fff;
+         font-weight: 800; font-size: 34px; letter-spacing: .08em; white-space: nowrap; }
+.damt { position: absolute; left: 48px; font-weight: 900; font-size: 200px; letter-spacing: -.05em; line-height: 1; color: #0038B8; white-space: nowrap; transform-origin: 0 50%; }
+.dnotch { position: absolute; top: 264px; width: 64px; height: 64px; border-radius: 50%; background: #FF7A1A; }
+.ddash { position: absolute; left: 56px; right: 56px; top: 293px; border-top: 6px dashed #FFC59B; }
+.dtit { position: absolute; left: 48px; right: 150px; top: 326px; font-weight: 900; line-height: 1.04; letter-spacing: -.02em; }
+.dtit .w { display: inline-block; margin-right: .22em; }
+.dtxt { font-weight: 600; font-size: 34px; line-height: 1.2; letter-spacing: 0; color: var(--muted); margin-top: 16px; }
+
 /* ===== Template DUEL (prototype du 22/12/2026) : couverture en face-à-face de deux valeurs de la source =====
    Bande A = la référence (avant, moyenne…), bande B = la valeur forte. Vers 1,6 s la bande A s'éteint ; avant la coupe,
    la bande B envahit l'écran (transition). Texte au-dessus de y = 1248, pastille loin de la colonne de boutons (y < 960). */
@@ -192,6 +216,7 @@ if ((DATA.serie || "actu") === "actu" && DATA.photo && DATA.photo.src && !DATA.p
 // Template DUEL : la couverture porte deux valeurs (gauche = référence, droite = valeur forte), toutes deux dans la source
 const DUEL = (DATA.serie || "actu") === "actu" && DATA.scenes[0] && DATA.scenes[0].duel && DATA.scenes[0].duel.gauche && DATA.scenes[0].duel.droite ? DATA.scenes[0].duel : null;
 if (DUEL) document.body.classList.add("duel");
+if (DATA.deals) document.body.classList.add("deals");
 const stage = document.getElementById("stage");
 const S = DATA.scenes, N = S.length, T = DATA.total, CUTS = DATA.cuts, STARTS = [0, ...CUTS];
 
@@ -202,6 +227,7 @@ stage.innerHTML = `
   <div class="band" style="top:120px"></div><div class="band" style="top:1586px"></div>
   <div class="segs">${S.map(() => '<div class="seg"><i></i></div>').join("")}</div>
   <div class="brand"><b>₪</b>BIZHAKESEF</div>
+  ${DATA.deals ? '<div class="dealtag" id="dealtag">DEALS DE LA SEMAINE</div>' : ""}
   ${S.map((s, i) => sceneHTML(s, i)).join("")}
   <div class="wipe w1" id="w1"></div><div class="wipe w2" id="w2"></div><div class="wipe w3" id="w3"></div>`;
 
@@ -215,9 +241,10 @@ function sceneHTML(s, i) {
     return `<div class="scene" id="s${i}">
       <div class="cta-logo shekel a" data-k="pop">₪</div>
       <div class="cta-name a" data-k="up" data-d=".25">BIZHAKESEF</div>
-      <div class="cta-sub a" data-k="up" data-d=".4">L'économie israélienne en&nbsp;français, chaque&nbsp;jour</div>
+      <div class="cta-sub a" data-k="up" data-d=".4">${DATA.deals ? "Les deals de la semaine, chaque&nbsp;mardi" : "L'économie israélienne en&nbsp;français, chaque&nbsp;jour"}</div>
       <div class="cta-btn a" data-k="pulse" data-d=".6">Suivre @bizhakesef</div></div>`;
   }
+  if (DATA.deals) return dealHTML(s, i);
   if (i === 0 && DUEL) return duelHTML(s, DUEL);
   if (i === 0) {
     const p0 = DATA.photo, n = parseNum(s.chiffre);
@@ -254,6 +281,26 @@ function sceneHTML(s, i) {
     <div class="title" style="top:${top}px;font-size:${titleSize(s.titre, 82)}px">${words(s.titre, "word")}</div>
     ${s.texte ? `<div class="text a" data-k="up" data-d="${.35 + .07 * String(s.titre || "").split(/\s+/).length}" style="top:${top + 90 + Math.ceil(String(s.titre || "").length / 20) * titleSize(s.titre, 82) * 1.04}px">${nb(s.texte)}</div>` : ""}
   </div>`;
+}
+
+// Deals de la semaine : couverture (nombre de deals + le plus gros montant, sans les sociétés) puis une carte par deal
+function dealHTML(s, i) {
+  if (i === 0) return `<div class="scene" id="s0">
+    <div class="drank" style="left:44px;top:380px;font-size:460px">${N - 2}</div><div class="dhead">DEALS<br>DE LA<br>SEMAINE</div>
+    <div class="dcard dos" style="left:104px;top:862px;width:790px;height:372px;transform:rotate(4deg);opacity:.45"></div>
+    <div class="dcard dos" style="left:84px;top:850px;width:790px;height:372px;transform:rotate(-2.5deg);opacity:.7"></div>
+    <div class="dcard" style="left:60px;top:850px;width:820px;height:380px"><div class="dpill">${/jusqu.à/i.test(s.titre) ? "LE PLUS GROS : JUSQU'À" : "LE PLUS GROS"}</div>
+      <div class="damt a beat" data-k="pop" data-max="724" style="top:56px;font-size:210px"><span class="cnt" data-i="0">${esc(s.chiffre)}</span></div>
+      <div style="position:absolute;left:48px;top:290px;font-weight:800;font-size:42px">À découvrir en fin de reel</div></div></div>`;
+  const [rang, nature] = String(s.kicker || "").split("·").map(x => x.trim());
+  const mini = s.photo ? `<div class="mini ${s.photo.logo ? "logo" : ""} a" data-k="pop" data-d=".3" style="top:400px;border-color:#fff"><img src="${s.photo.src}"></div>` : "";
+  return `<div class="scene" id="s${i}">
+    <div class="drank a" data-k="pop" style="left:50px;top:360px;font-size:330px">${esc(rang.split("/")[0])}</div><div class="dsur">/${esc(rang.split("/")[1] || N - 2)}</div>${mini}
+    <div class="dcard a" data-k="up" data-d=".08" style="left:60px;top:664px;width:960px;height:580px">
+      <div class="dpill">${esc(nature)}</div>
+      <div class="damt a" data-k="pop" data-d=".15" data-max="864" style="top:58px"><span class="cnt" data-i="${i}">${esc(s.chiffre)}</span></div>
+      <div class="dnotch" style="left:-32px"></div><div class="dnotch" style="right:-32px"></div><div class="ddash"></div>
+      <div class="dtit" style="font-size:${titleSize(s.titre, 60) * (String(s.titre).length > 42 ? .86 : 1)}px">${words(s.titre, "word")}${s.texte ? `<div class="dtxt a" data-k="up" data-d=".6">${nb(s.texte)}</div>` : ""}</div></div></div>`;
 }
 
 // Couverture DUEL. Bandes de 430 à 990 (photo au-dessus) ou de 380 à 990 (sans photo), séparées de 16 px
@@ -364,6 +411,9 @@ function render(t) {
     if (DUEL) duelRender(t);
   }
 
+  const tag = document.getElementById("dealtag");
+  if (tag) tag.style.display = i === 0 || i === N - 1 ? "none" : "flex";  // ni sur la couverture (déjà écrit en grand) ni sur la carte de fin
+
   // Décor vivant
   document.getElementById("star").style.transform = `rotate(${t * 5}deg) scale(${1 + .03 * Math.sin(t * 1.3)})`;
   document.getElementById("b1").style.transform = `translate(${Math.sin(t * .7) * 60}px, ${Math.cos(t * .5) * 40}px)`;
@@ -392,9 +442,9 @@ window.render = render;
 function fitNumbers() {
   document.querySelectorAll(".scene").forEach(sc => {
   sc.style.display = "block";
-  sc.querySelectorAll(".big, .sticker, .dnum").forEach(el => {
+  sc.querySelectorAll(".big, .sticker, .dnum, .damt").forEach(el => {
     let fs = parseFloat(getComputedStyle(el).fontSize);
-    const max = el.classList.contains("sticker") ? 560 : el.classList.contains("dnum") ? 640 : 960;
+    const max = el.dataset.max ? +el.dataset.max : el.classList.contains("sticker") ? 560 : el.classList.contains("dnum") ? 640 : 960;
     while (el.scrollWidth > max && fs > 60) { fs -= 6; el.style.fontSize = fs + "px"; }
   });
   sc.style.display = "none";

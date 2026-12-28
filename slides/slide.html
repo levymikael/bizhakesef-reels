@@ -32,6 +32,7 @@
       ["nom", "val", "var"].forEach(function (k, i) {
         var d = document.createElement("div"); d.className = "l-" + k; d.textContent = (c[i] || "").trim();
         if (k === "var") d.classList.add(/^[-−]/.test(d.textContent) ? "neg" : /^\+/.test(d.textContent) ? "pos" : "nul");
+        if (k === "var" && (c[3] || "").trim() === "n") d.className = "l-var dev";
         lg.appendChild(d);
       });
     });

@@ -23,7 +23,7 @@ def page_html(values):
 def serie(job):
     """Habillage propre à chaque série, reconnu au sur-titre de la couverture."""
     k = ((job.get("slides") or [{}])[0].get("kicker") or "").upper()
-    return "portrait" if "PORTRAIT" in k else "savoir" if "SAVIEZ" in k else "actu"
+    return "portrait" if "PORTRAIT" in k else "savoir" if "SAVIEZ" in k else "bourse" if "SEMAINE EN CHIFFRES" in k else "actu"
 
 
 def chiffre_court(c):

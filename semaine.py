@@ -6,12 +6,13 @@ Lancé le vendredi après la clôture (déclencheur du relais Cloudflare, reposi
   2. rend les 8 slides, les héberge chez Cloudinary ;
   3. envoie le tout au relais (« SEMAINE|id|données ») : le relais crée la ligne du Sheet et demande l'approbation
      sur Telegram. Approuvé, le post part samedi soir au créneau de sortie de Shabbat (priorité sur l'actualité).
+     À partir du 08/01/2027, il entre seul dans la file si anomalies() ne trouve rien (bouton « Bloquer » sur Telegram).
 
 Usage :
   python semaine.py            -> production (ne fait rien si Shabbat commence dans moins de 30 minutes)
   python semaine.py --apercu   -> aperçu « MAQUETTE » sur Telegram, sans ligne dans le Sheet ni publication
 """
-import base64, datetime as dt, json, os, sys, tempfile, time, urllib.request
+import base64, datetime as dt, json, os, re, sys, tempfile, time, urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -248,6 +249,36 @@ def contenu(r):
     return {"titre": titre[:120], "slides": slides, "caption": caption, "tags": tags, "verif": verif}
 
 
+def anomalies(r, c, aujourdhui=None):
+    """Raisons de ne PAS publier sans accord (publication automatique du samedi soir, dès le 09/01/2027). Liste vide = tout est bon.
+    Les seuils sont larges : un mouvement réel mais exceptionnel passe simplement par l'accord manuel."""
+    auj = aujourdhui or dt.datetime.now(IL).date()
+    a = []
+    if r["fin"] != auj:
+        a.append(f"dernière séance connue : {r['fin']:%d/%m}, pas celle du jour")
+    if r["n_valeurs"] < len(VALEURS) - 3:
+        a.append(f"seulement {r['n_valeurs']} valeurs relevées sur {len(VALEURS)}")
+    t35, t125 = r["indices"]["TA-35"], r["indices"]["TA-125"]
+    for k, x in r["indices"].items():
+        if not x["cloture"] or abs(x["var"]) > 8:
+            a.append(f"{k} : variation inhabituelle ({f_pct(x['var'])})")
+    if abs(t35["var"] - t125["var"]) > 2:
+        a.append(f"TA-35 ({f_pct(t35['var'])}) et TA-125 ({f_pct(t125['var'])}) trop éloignés")
+    for n, v in {**dict(r["hausses"]), **dict(r["baisses"])}.items():
+        if abs(v) > 25:
+            a.append(f"{n} : variation inhabituelle ({f_pct(v)})")
+    for n, x in r["devises"].items():
+        if (r["fin"] - x["date"]).days > 3:
+            a.append(f"{n} : taux du {x['date']:%d/%m}, trop ancien")
+        if abs(x["var"]) > 4:
+            a.append(f"{n} : variation inhabituelle ({f_pct(x['var'])})")
+    if not 0 < (r["taux_directeur"]["taux"] or 0) < 15:
+        a.append("taux directeur manquant ou anormal")
+    if len(c["slides"]) != 8 or re.search(r"\b(NIS|ILS|None|nan|inf)\b", json.dumps([c["slides"], c["caption"]], ensure_ascii=False)):
+        a.append("texte incomplet dans les slides ou la légende")
+    return a
+
+
 def shabbat_proche():
     """Vrai si l'entrée de Shabbat (Jérusalem) est dans moins de 30 minutes ou déjà passée : on n'envoie rien."""
     try:
@@ -288,7 +319,9 @@ def main():
         PC.send_text(f"🧪 Légende de la maquette :\n\n{c['caption']}\n\n{c['tags']}\n\n🔎 {c['verif']}"[:4096])
         return
     urls = [RS.upload_image(p, f"semaine-{jid}-{i + 1}") for i, p in enumerate(files)]
-    donnees = {"titre": c["titre"], "caption": c["caption"], "tags": c["tags"], "verif": c["verif"], "urls": urls,
+    ano = anomalies(r, c)
+    print("anomalies :", ano)
+    donnees = {"auto": not ano, "anomalies": ano, "titre": c["titre"], "caption": c["caption"], "tags": c["tags"], "verif": c["verif"], "urls": urls,
                "kicker": KICKER, "source": "Banque d'Israël, Yahoo Finance"}
     notify.tell_make(f"SEMAINE|{jid}|" + base64.b64encode(json.dumps(donnees, ensure_ascii=False).encode()).decode())
 

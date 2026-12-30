@@ -1997,9 +1997,13 @@ def render(job, out):
         raw = tmp / "voice_raw.wav"
         tts("\n\n".join(phrases), raw)
         v = tmp / "voice.wav"
-        run(["-y", "-i", str(raw), "-af", f"atempo={SPEED},silenceremove=start_periods=1:start_threshold=-45dB,"
+        # Rythme rapide (plan["rythme"] = "rapide", ex. compte à rebours de 10 scènes) : la voix de synthèse laisse 1 à 2 s
+        # de silence entre les phrases ; on les ramène à 0,3 s (assez pour repérer le début de chaque phrase)
+        rapide = (plan.get("rythme") or (saved or {}).get("rythme")) == "rapide"
+        court = ",silenceremove=stop_periods=-1:stop_duration=0.3:stop_silence=0.3:stop_threshold=-45dB" if rapide else ""
+        run(["-y", "-i", str(raw), "-af", f"atempo={SPEED},silenceremove=start_periods=1:start_threshold=-45dB{court},"
              "areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", "-ar", "48000", str(v)])
-        step("voix prête")
+        step("voix prête" + (" (rythme rapide)" if rapide else ""))
         return v
 
     def autres_accroches():  # versions 2 et 3 (Mistral, Opus), proposées sous l'aperçu ; une seule fois par reel

@@ -1683,21 +1683,50 @@ def silences(wav):
     return out
 
 
-def boundaries(phrases, wav, dur):
-    """Début de chaque phrase : la pause la plus proche de la position attendue (au prorata des caractères)."""
+def reperes_phrases(phrases, wav, dur):
+    """Instant où commence chaque phrase (à partir de la 2e), entendu par Gemini dans la voix.
+    La voix de synthèse enchaîne parfois deux phrases sans pause, ou ralentit sur l'une d'elles : le prorata des
+    caractères envoie alors les coupes une phrase trop tôt ou trop tard. None si la réponse est inutilisable."""
+    try:
+        petit = Path(wav).with_name("voice_16k.wav")
+        run(["-y", "-i", str(wav), "-ac", "1", "-ar", "16000", str(petit)])
+        liste = "\n".join(f"{i + 1}. {p}" for i, p in enumerate(phrases))
+        body = {"contents": [{"parts": [
+            {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(petit.read_bytes()).decode()}},
+            {"text": "Cet enregistrement lit ces phrases dans l'ordre :\n" + liste + "\nPour chaque phrase à partir de la 2e, "
+                     "donne l'instant (en secondes, au centième) où l'on commence à l'entendre. "
+                     "Réponds uniquement en JSON : une liste de nombres."}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+        d = first_ok(TEXT_MODELS, body)
+        t = [float(x) for x in json.loads(d["candidates"][0]["content"]["parts"][-1]["text"])]
+        if len(t) == len(phrases) - 1 and all(0.3 < x < dur for x in t) and all(b - a >= 0.4 for a, b in zip(t, t[1:])):
+            return t
+        print("repères de phrases ignorés :", t, file=sys.stderr)
+    except Exception as e:
+        print("repères de phrases indisponibles :", e, file=sys.stderr)
+    return None
+
+
+def boundaries(phrases, wav, dur, reperes=None):
+    """Début de chaque phrase : la pause la plus proche de la position attendue. Position attendue : le repère entendu
+    par Gemini s'il y en a (et, s'il ne tombe sur aucune pause, le repère lui-même), sinon le prorata des caractères."""
     sil = [(b - 0.08, b - a) for a, b in silences(wav) if a > 0.3 and b < dur - 0.2]
-    total = sum(len(p) for p in phrases)
-    expected, acc = [], 0
-    for p in phrases[:-1]:
-        acc += len(p)
-        expected.append(dur * acc / total)
+    if reperes:
+        expected, poids = list(reperes), 1.0
+        sil = sorted(sil + [(r, 0.0) for r in reperes])
+    else:
+        total = sum(len(p) for p in phrases)
+        expected, acc, poids = [], 0, 3.0
+        for p in phrases[:-1]:
+            acc += len(p)
+            expected.append(dur * acc / total)
     m = len(expected)
     if len(sil) < m:
         return expected
     # Programmation dynamique : m pauses dans l'ordre, proches des positions attendues, les plus longues possible
     # (une fin de phrase marque une pause bien plus longue qu'une virgule).
     INF = float("inf")
-    cost = lambda k, j: abs(sil[j][0] - expected[k]) - 3.0 * min(sil[j][1], 0.8)
+    cost = lambda k, j: abs(sil[j][0] - expected[k]) - poids * min(sil[j][1], 0.8)
     best = [[INF] * len(sil) for _ in range(m)]
     prev = [[-1] * len(sil) for _ in range(m)]
     for j in range(len(sil)):
@@ -2041,7 +2070,9 @@ def render(job, out):
     (tmp / "plan.json").write_text(json.dumps({**plan, "verification_photos": PHOTO_LOG}, ensure_ascii=False, indent=1,
                                               default=lambda o: None), encoding="utf-8")
     dur_voice = wav_duration(voice)
-    cuts = [LEAD + c for c in boundaries(phrases, voice, dur_voice)]
+    reperes = reperes_phrases(phrases, voice, dur_voice) if len(phrases) > 2 else None
+    cuts = [LEAD + c for c in boundaries(phrases, voice, dur_voice, reperes)]
+    step("coupes calées sur les repères de Gemini" if reperes else "coupes au prorata des phrases")
     total = LEAD + dur_voice + TAIL
 
     video = tmp / "video.mp4"

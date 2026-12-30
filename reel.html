@@ -179,6 +179,15 @@ body.serie-savoir { --soft: #FFFFFF; }
 .dbadge { position: absolute; left: 820px; width: 210px; height: 210px; margin: -105px 0 0 -105px; border-radius: 50%; background: #fff;
           display: grid; place-items: center; font-weight: 900; font-size: 60px; letter-spacing: -.03em; z-index: 4;
           border: 12px solid currentColor; box-shadow: 0 20px 50px rgba(11,27,63,.3); white-space: nowrap; }
+
+/* ===== Mode CARTE (30/12/2026) : classement de localités. Texte à gauche, carte d'Israël à droite (une seule silhouette,
+   Israël, Golan et Judée-Samarie, sans trait intérieur) ; la caméra va de ville en ville. Texte au-dessus de y = 1248. ===== */
+#carte { position: absolute; left: 570px; top: 330px; width: 470px; height: 910px; display: none; z-index: 1; }
+#carte svg { width: 100%; height: 100%; }
+#carte text { font-family: 'Inter', sans-serif; paint-order: stroke; stroke: #fff; stroke-linejoin: round; }
+.carte .blob, .carte .star { display: none; }
+.carte .scene { z-index: 2; }
+.carte .title { right: 520px; }
 </style>
 </head>
 <body>
@@ -217,6 +226,8 @@ if ((DATA.serie || "actu") === "actu" && DATA.photo && DATA.photo.src && !DATA.p
 const DUEL = (DATA.serie || "actu") === "actu" && DATA.scenes[0] && DATA.scenes[0].duel && DATA.scenes[0].duel.gauche && DATA.scenes[0].duel.droite ? DATA.scenes[0].duel : null;
 if (DUEL) document.body.classList.add("duel");
 if (DATA.deals) document.body.classList.add("deals");
+const CARTE = DATA.carte && DATA.carte.paths ? DATA.carte : null;
+if (CARTE) document.body.classList.add("carte");
 const stage = document.getElementById("stage");
 const S = DATA.scenes, N = S.length, T = DATA.total, CUTS = DATA.cuts, STARTS = [0, ...CUTS];
 
@@ -228,6 +239,7 @@ stage.innerHTML = `
   <div class="segs">${S.map(() => '<div class="seg"><i></i></div>').join("")}</div>
   <div class="brand"><b>₪</b>BIZHAKESEF</div>
   ${DATA.deals ? '<div class="dealtag" id="dealtag">DEALS DE LA SEMAINE</div>' : ""}
+  ${CARTE ? carteSVG() : ""}
   ${S.map((s, i) => sceneHTML(s, i)).join("")}
   <div class="wipe w1" id="w1"></div><div class="wipe w2" id="w2"></div><div class="wipe w3" id="w3"></div>`;
 
@@ -245,6 +257,7 @@ function sceneHTML(s, i) {
       <div class="cta-btn a" data-k="pulse" data-d=".6">Suivre @bizhakesef</div></div>`;
   }
   if (DATA.deals) return dealHTML(s, i);
+  if (CARTE) return carteHTML(s, i);
   if (i === 0 && DUEL) return duelHTML(s, DUEL);
   if (i === 0) {
     const p0 = DATA.photo, n = parseNum(s.chiffre);
@@ -281,6 +294,61 @@ function sceneHTML(s, i) {
     <div class="title" style="top:${top}px;font-size:${titleSize(s.titre, 82)}px">${words(s.titre, "word")}</div>
     ${s.texte ? `<div class="text a" data-k="up" data-d="${.35 + .07 * String(s.titre || "").split(/\s+/).length}" style="top:${top + 90 + Math.ceil(String(s.titre || "").length / 20) * titleSize(s.titre, 82) * 1.04}px">${nb(s.texte)}</div>` : ""}
   </div>`;
+}
+
+// Mode CARTE : colonne de texte à gauche (520 px), la carte occupe la droite
+function carteHTML(s, i) {
+  const col = tcol(s.tendance), n = parseNum(s.chiffre);
+  const big = s.chiffre ? `<div class="big a${i === 0 ? " beat" : ""}" data-k="pop" data-d="${i === 0 ? 0 : .05}" data-max="500" style="top:470px;color:${col};font-size:${i === 0 ? 190 : 120}px">${n ? `<span class="cnt" data-i="${i}">${esc(s.chiffre)}</span>` : esc(s.chiffre)}</div>` : "";
+  const ty = i === 0 ? 720 : 680, fs = i === 0 ? 70 : 60;
+  return `<div class="scene" id="s${i}">
+    ${s.kicker ? `<div class="kicker a" data-k="left">${esc(s.kicker)}</div>` : ""}${big}
+    ${i === 0 ? `<div class="marker" style="top:${ty - 26}px;background:${col};max-width:440px"></div>` : `<div class="bar a" data-k="grow" data-d=".25" style="top:640px;background:${col};max-width:440px"></div>`}
+    <div class="title" style="top:${ty}px;font-size:${fs}px">${words(s.titre, "word")}</div>
+    ${s.texte ? `<div class="text a" data-k="up" data-d=".6" style="right:520px;font-size:38px;top:${ty + 40 + Math.ceil(String(s.titre || "").length / 13) * fs * 1.04}px">${nb(s.texte)}</div>` : ""}
+  </div>`;
+}
+function CP(lat, lon) { return [(lon - CARTE.lon0) * CARTE.kx, (CARTE.lat0 - lat) * CARTE.ky]; }
+function carteSVG() {  // appelée pendant la construction de la page : rien ici ne dépend d'une constante déclarée plus bas
+  const LIEUX = DATA.scenes.map((s, i) => s.lieu && s.lieu.lat ? { ...s.lieu, i, xy: CP(s.lieu.lat, s.lieu.lon) } : null).filter(Boolean);
+  const rep = (CARTE.reperes || []).map(r => { const [x, y] = CP(r.lat, r.lon); return `<g class="rep"><circle cx="${x}" cy="${y}" fill="#9AA6BF"/><text x="${x}" y="${y}" fill="#7B88A6" font-weight="700">${esc(r.nom)}</text></g>`; }).join("");
+  const lx = LIEUX.map(l => `<g class="lx" data-i="${l.i}"><circle class="halo" cx="${l.xy[0]}" cy="${l.xy[1]}" fill="none" stroke="#0038B8"/><circle class="pt" cx="${l.xy[0]}" cy="${l.xy[1]}" fill="#0038B8"/><text class="nm" x="${l.xy[0]}" y="${l.xy[1]}" fill="#0B1B3F" font-weight="900" text-anchor="middle">${esc(l.nom)}</text></g>`).join("");
+  return `<div id="carte"><svg id="csvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g fill="#DCE6FF">${CARTE.paths.map(d => `<path d="${d}"/>`).join("")}</g>${rep}${lx}</svg></div>`;
+}
+// Caméra : tout le pays sur la couverture, puis 90 km de large centrés sur la localité de la scène
+function carteCam(i) {
+  const AR = 470 / 910, b = CARTE.bbox;
+  if (i === 0 || !S[i] || !S[i].lieu) { const h = (b[3] - b[1]) + 24, w = h * AR; return [(b[0] + b[2]) / 2 - w / 2, b[1] - 12, w, h]; }
+  const [x, y] = CP(S[i].lieu.lat, S[i].lieu.lon), w = 90, h = w / AR;
+  return [x - w / 2, y - h * .45, w, h];
+}
+function carteRender(t, i, lt) {
+  const box = document.getElementById("carte");
+  box.style.display = i < N - 1 ? "block" : "none";
+  if (i >= N - 1) return;
+  const a = carteCam(Math.max(0, i - 1)), b = carteCam(i), q = i === 0 ? 1 : eInOut(clamp(lt / .9));
+  const v = a.map((x, k) => x + (b[k] - x) * q), sc = 470 / v[2];  // pixels par km
+  document.getElementById("csvg").setAttribute("viewBox", v.map(x => x.toFixed(2)).join(" "));
+  box.style.opacity = i === 0 ? 1 : 1;
+  document.querySelectorAll("#carte .rep").forEach(g => {
+    const c = g.querySelector("circle"), tx = g.querySelector("text");
+    c.setAttribute("r", 6 / sc); tx.setAttribute("font-size", 24 / sc); tx.setAttribute("stroke-width", 6 / sc);
+    tx.setAttribute("dx", 12 / sc); tx.setAttribute("dy", 8 / sc);
+  });
+  document.querySelectorAll("#carte .lx").forEach(g => {
+    const j = +g.dataset.i, pt = g.querySelector(".pt"), halo = g.querySelector(".halo"), nm = g.querySelector(".nm");
+    const cur = j === i, vu = i === 0 || j <= i;
+    g.style.display = vu ? "inline" : "none";
+    if (!vu) return;
+    const pulse = (t * 1.1) % 1;
+    const r = i === 0 ? 11 * (1 + .25 * Math.abs(Math.sin(t * 3 + j))) : cur ? 17 * eBack(clamp((lt - .5) / .4)) : 9;
+    pt.setAttribute("r", Math.max(0, r) / sc); pt.setAttribute("opacity", cur || i === 0 ? 1 : .45);
+    halo.setAttribute("r", (r + 40 * pulse) / sc); halo.setAttribute("stroke-width", 5 / sc);
+    halo.setAttribute("opacity", (cur || i === 0) && lt > .6 ? (1 - pulse) * .8 : 0);
+    nm.style.display = cur ? "inline" : "none";
+    nm.setAttribute("font-size", 44 / sc); nm.setAttribute("stroke-width", 10 / sc); nm.setAttribute("dy", -34 / sc);
+    nm.setAttribute("opacity", clamp((lt - .7) / .3));
+  });
 }
 
 // Deals de la semaine : couverture (nombre de deals + le plus gros montant, sans les sociétés) puis une carte par deal
@@ -411,6 +479,7 @@ function render(t) {
     if (DUEL) duelRender(t);
   }
 
+  if (CARTE) carteRender(t, i, lt);
   const tag = document.getElementById("dealtag");
   if (tag) tag.style.display = i === 0 || i === N - 1 ? "none" : "flex";  // ni sur la couverture (déjà écrit en grand) ni sur la carte de fin
 

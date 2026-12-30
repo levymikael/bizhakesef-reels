@@ -1790,13 +1790,16 @@ def _deals_habillage(scenes):
             or datetime.now(timezone(timedelta(hours=2))).strftime("%Y-%m-%d") >= DEALS_DEBUT)
 
 
-def frames_to_video(scenes, photo, cuts, total, out_video, serie="actu", layout="A"):
+def frames_to_video(scenes, photo, cuts, total, out_video, serie="actu", layout="A", carte=None):
     """Filme reel.html image par image (rendu déterministe : render(t) fixe l'état exact de chaque image).
     Les images sont réparties entre plusieurs navigateurs en parallèle, puis les morceaux sont recollés."""
     from concurrent.futures import ProcessPoolExecutor
     html = Path(__file__).with_name("reel.html").read_text(encoding="utf-8")
     data = {"scenes": scenes, "photo": photo, "cuts": cuts, "total": total, "serie": serie, "layout": layout,
             "deals": _deals_habillage(scenes)}
+    if carte:  # mode CARTE : silhouette d'Israël (carte_israel.json) + repères ; les localités sont dans scenes[k]["lieu"]
+        geo = json.loads(Path(__file__).with_name("carte_israel.json").read_text(encoding="utf-8"))
+        data["carte"] = {**geo, "reperes": carte.get("reperes", [])}
     page_file = Path(out_video).with_suffix(".html")
     page_file.write_text(html.replace("/*DATA*/null/*END*/", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
     nframes = int(total * FPS)
@@ -1853,7 +1856,7 @@ def render(job, out):
     # enregistré dans le plan, la vidéo part à part (reel-<id>-trial) et ne touche ni au Sheet ni à la file
     variante = job.get("variante") if saved else None
     if (job.get("photo") is not None or job.get("autres") or retouche or variante) and saved:  # le plan déjà établi est repris tel quel
-        plan = {k: v for k, v in saved.items() if k in ("entite", "scenes", "retire", "modeles_plan")}
+        plan = {k: v for k, v in saved.items() if k in ("entite", "scenes", "retire", "modeles_plan", "carte", "rythme")}
     else:
         actu = not info and not job.get("caption", "").lstrip().lower().startswith("le saviez-vous")
         plan = job.get("plan") or analyse(job["caption"], slides, job.get("maj", ""), actu)
@@ -2052,7 +2055,7 @@ def render(job, out):
             PC.save_plan(job["id"], {**(PC.load_plan(job["id"]) or {}), "layout": layout})
         except Exception as e:
             print("layout non enregistré :", e, file=sys.stderr)
-    frames_to_video(scenes, photo, cuts, total, video, serie, layout)
+    frames_to_video(scenes, photo, cuts, total, video, serie, layout, plan.get("carte") or (saved or {}).get("carte"))
     step("animation filmée")
 
     # Son : voix + fond musical qui s'efface sous la voix + whoosh à chaque transition

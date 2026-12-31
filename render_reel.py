@@ -2074,6 +2074,17 @@ def render(job, out):
     cuts = [LEAD + c for c in boundaries(phrases, voice, dur_voice, reperes)]
     step("coupes calées sur les repères de Gemini" if reperes else "coupes au prorata des phrases")
     total = LEAD + dur_voice + TAIL
+    # Scène trop brève pour être lue (top 10 du 30/12/2026 : le n° 8 restait 1 s à l'écran) : alerte sous l'aperçu
+    bornes = [0.0] + cuts + [total]
+    breves = [i + 1 for i in range(len(bornes) - 2) if bornes[i + 1] - bornes[i] < 1.5]
+    if breves and not variante:
+        try:
+            f = Path(out).with_name("alertes.txt")
+            prec = f.read_text(encoding="utf-8").strip() if f.exists() else ""
+            f.write_text((prec + "\n" if prec else "") + "montage : scène " + ", ".join(map(str, breves))
+                         + " affichée moins d'1,5 s (voix décalée ?), à revoir avant de programmer", encoding="utf-8")
+        except Exception as e:
+            print("alerte de durée non écrite :", e, file=sys.stderr)
 
     video = tmp / "video.mp4"
     serie = "portrait" if info else "savoir" if job.get("caption", "").lstrip().lower().startswith("le saviez-vous") else "actu"
